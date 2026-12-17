@@ -179,9 +179,9 @@ input,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);backgroun
   <p class="hint">내 목록 전체(모든 팀)를 작은 파일로 만들어 시그널 등으로 보내요. 백업용으로 나에게 보내둬도 좋아요.</p>
   <button type="button" class="wide pri" id="exFile">세이브 파일 보내기</button>
   <h4>세이브 가져오기<button type="button" class="qa" data-tip="load">?</button></h4>
-  <p class="hint" id="imHint">시그널에서 받은 세이브 파일을 누르고 '연결목록'으로 열면 바로 합쳐져요. 아니면 파일을 휴대폰에 저장한 뒤 아래 버튼으로 골라도 돼요.</p>
+  <p class="hint" id="imHint">시그널에서 받은 세이브 파일을 누르고 '연결목록'으로 열면 바로 합쳐져요. 아니면 파일을 휴대폰에 저장한 뒤 아래 버튼으로 골라도 돼요. 여러 파일을 한 번에 골라도 돼요.</p>
   <button type="button" class="wide pri" id="imFile">파일에서 가져오기</button>
-  <input type="file" id="imPick" accept=".txt,text/plain" hidden>
+  <input type="file" id="imPick" accept=".txt,text/plain" multiple hidden>
   <details style="margin-top:14px"><summary style="font-size:14px;color:var(--mute)">코드로 주고받기 (예전 방식)</summary>
   <button type="button" class="wide" id="exShare">세이브 코드 보내기</button>
   <button type="button" class="wide" id="exCopy">세이브 코드 복사</button>
@@ -242,10 +242,11 @@ input,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);backgroun
   <details data-h="load"><summary>📥 세이브 받기 (합치기)</summary>
     <p><b>안드로이드</b>: 시그널에서 받은 파일을 누르고 <b>'연결목록'</b>으로 열면 바로 합쳐져요.</p>
     <p><b>아이폰</b>: 파일을 길게 눌러 <b>'파일에 저장'</b> → 앱에서 [💾 세이브] → <b>[파일에서 가져오기]</b>로 골라요.</p>
+    <p><b>여러 파일</b>도 한 번에 돼요. [파일에서 가져오기]에서 여러 개를 함께 고르면 모두 합쳐져요.</p>
     <p>받은 목록은 내 목록 <b>위에 합쳐질 뿐</b>, 내 목록이 지워지지 않아요.</p></details>
   <details data-h="merge"><summary>⚠️ 합칠 때 확인 창</summary>
     <ul><li><b>같은 일차·이름·연결자</b>면 한 사람으로 합쳐요. 연결자 순서나 띄어쓰기는 달라도 괜찮아요.</li>
-    <li>같은 사람인데 <b>진행 내용이 다르면</b> "받은 걸로 바꾸시겠습니까?" 하고 물어봐요. [네]를 누르면 받은 걸로, [아니요]를 누르면 내 것 그대로예요.</li>
+    <li>같은 사람인데 <b>진행 내용이 다르면</b> "받은 걸로 바꾸시겠습니까?" 하고 물어봐요. [네]를 누르면 받은 걸로, [아니요]를 누르면 지금 것 그대로예요.</li>
     <li><b>이름은 같은데 연결자가 다르면</b> 일단 따로 넣고 물어봐요. 같은 사람이면 [네]를 눌러 하나로 합쳐요.</li>
     <li>이름에 오타가 있으면 다른 사람으로 들어가니, 목록에서 지워주세요.</li></ul></details>
   <details data-h="iphone"><summary>📱 아이폰에서 쓰기 · 앱 업데이트</summary>
@@ -429,7 +430,7 @@ $('exFile').onclick=()=>{const c=makeCode(),n=fname();
   if(navigator.canShare&&navigator.canShare({files:[f]}))return navigator.share({files:[f]}).catch(()=>{});
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('세이브 파일을 저장했어요')};
 $('imFile').onclick=()=>{if(window.Android&&Android.pickFile)Android.pickFile();else $('imPick').click()};
-$('imPick').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)importCode(await f.text())};
+$('imPick').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)importAll(await Promise.all(fs.map(async f=>({text:await f.text(),name:f.name}))))};
 window.toast=toast;
 /* help */
 function openHelp(key){const h=$('help');h.querySelectorAll('details').forEach(d=>d.open=!!key&&d.dataset.h===key);h.classList.add('on');
@@ -446,25 +447,30 @@ const HK='connect-list-help-seen';
 function hideHello(){const b=$('hello');if(b)b.remove();try{localStorage.setItem(HK,'1')}catch{}}
 try{if(!localStorage.getItem(HK)){const b=document.createElement('button');b.id='hello';b.type='button';
   b.innerHTML='❓ 를 누르면 사용법을 볼 수 있어요<small>눌러서 닫기</small>';b.onclick=hideHello;document.body.appendChild(b)}}catch{}
-if(!window.Android)$('imHint').textContent="시그널에서 받은 세이브 파일을 길게 눌러 '파일에 저장'한 뒤, 아래 버튼으로 그 파일을 골라주세요.";
-window.receiveSave=t=>{const go=()=>S.mode?importCode(t):setTimeout(go,200);go()};
-$('imGo').onclick=()=>importCode($('imText').value);
-function importCode(txt){
-  let o;try{o=dec(String(txt||''))}catch{return toast('연결목록 세이브가 아니에요')}
-  const tk=t=>names(t).map(nkey).sort().join(',');const nk=p=>sqOf(p)+'|'+nkey(p.name)+'|'+(+p.day||1);const keyOf=p=>nk(p)+'|'+tk(p.team);const have=new Map(S.people.map(p=>[keyOf(p),p]));const byName=new Map();for(const p of S.people){const q=nk(p);if(!byName.has(q))byName.set(q,[]);byName.get(q).push(p)}const seen=new Set();const fallback=S.sq;let add=0,skip=0,base=Date.now();CF=[];SP=[];
+if(!window.Android)$('imHint').textContent="시그널에서 받은 세이브 파일을 길게 눌러 '파일에 저장'한 뒤, 아래 버튼으로 골라주세요. 여러 파일을 한 번에 골라도 돼요.";
+window.receiveSave=t=>window.receiveSaves([{text:t,name:''}]);
+window.receiveSaves=list=>{const go=()=>S.mode?importAll(list):setTimeout(go,200);go()};
+$('imGo').onclick=()=>importAll([{text:$('imText').value,name:''}]);
+function importAll(list){CF=[];SP=[];let add=0,skip=0,ok=0,bad=0;
+  for(const it of list){const r=importCode(it.text,(it.name||'').replace(/\.txt$/i,''));if(!r){bad++;continue}ok++;add+=r.add;skip+=r.skip}
+  if(!ok)return toast(list.length>1?'연결목록 세이브 파일이 없어요':'연결목록 세이브가 아니에요');
+  saveMeta();render();$('mgr').classList.remove('on');const same=skip-CF.length;
+  toast(`${list.length>1?`파일 ${ok}개 · `:''}${add}명 추가${same?` · 같은 ${same}명 합침`:''}${CF.length+SP.length?` · 확인 ${CF.length+SP.length}명`:''}${bad?` · 세이브 아닌 파일 ${bad}개`:''}`);
+  if(CF.length||SP.length)showConf()}
+function importCode(txt,src){
+  let o;try{o=dec(String(txt||''))}catch{return null}
+  const tk=t=>names(t).map(nkey).sort().join(',');const nk=p=>sqOf(p)+'|'+nkey(p.name)+'|'+(+p.day||1);const keyOf=p=>nk(p)+'|'+tk(p.team);const have=new Map(S.people.map(p=>[keyOf(p),p]));const byName=new Map();for(const p of S.people){const q=nk(p);if(!byName.has(q))byName.set(q,[]);byName.get(q).push(p)}const seen=new Set();const fallback=S.sq;let add=0,skip=0,base=Date.now()+Math.floor(Math.random()*1e6);
   for(const r of o.people||[]){if(!r||!r.name)continue;const day=Math.max(1,+r.day||1),sq=sqName(r.squad)||fallback,k=sq+'|'+nkey(r.name)+'|'+day+'|'+tk(r.team);if(!S.squads.includes(sq))S.squads.push(sq);
     const rec={name:String(r.name).trim(),team:names(r.team).slice(0,3).join(', '),day,note:String(r.note||'').trim(),status:ST[r.status]?r.status:'',fruit:!!r.fruit,attend:!!r.attend,visit:!!r.visit,squad:sq,order:base+add};
     if(seen.has(k))continue;seen.add(k);
-    if(have.has(k)){skip++;const m=have.get(k),df=diffs(m,rec);if(df.length)CF.push({id:m.id,sq,day,name:m.name,inc:rec,df});continue}
-    const twin=(byName.get(sq+'|'+nkey(rec.name)+'|'+day)||[])[0];const nid='p'+(base+add).toString(36)+Math.random().toString(36).slice(2,5);if(twin)SP.push({sq,day,name:rec.name,id:twin.id,nid,inc:rec,a:names(twin.team).join(', ')||'없음',b:names(rec.team).join(', ')||'없음'});
+    if(have.has(k)){skip++;const m=have.get(k),df=diffs(m,rec);if(df.length)CF.push({id:m.id,sq,day,name:m.name,inc:rec,df,src});continue}
+    const twin=(byName.get(sq+'|'+nkey(rec.name)+'|'+day)||[])[0];const nid='p'+(base+add).toString(36)+Math.random().toString(36).slice(2,5);if(twin)SP.push({sq,day,name:rec.name,id:twin.id,nid,inc:rec,src,a:names(twin.team).join(', ')||'없음',b:names(rec.team).join(', ')||'없음'});
     have.set(k,rec);
     save(nid,rec,true);add++}
   const addR=(sq,list)=>{const R=S.rosters[sq]||(S.rosters[sq]=[]);for(let n of list){n=String(n||'').trim();if(n&&!R.includes(n))R.push(n)}};
   for(const t in (o.rosters||{})){const q=sqName(t);if(!q)continue;if(!S.squads.includes(q))S.squads.push(q);addR(q,o.rosters[t]||[])}
   if(o.roster)addR(fallback,o.roster);
-  for(const r of o.people||[])if(r)addR(sqName(r.squad)||fallback,names(r.team));for(const t in (o.dayMap||{})){const q=sqName(t);if(S.squads.includes(q))S.dayMap[q]=Math.max(+S.dayMap[q]||1,+o.dayMap[t]||1)}if(o.days&&!o.dayMap)S.dayMap[fallback]=Math.max(+S.dayMap[fallback]||1,+o.days);saveMeta();render();
-  $('mgr').classList.remove('on');const same=skip-CF.length;toast(`${add}명 추가${same?` · 같은 ${same}명 합침`:''}${CF.length+SP.length?` · 확인 ${CF.length+SP.length}명`:''}`);
-  if(CF.length||SP.length)showConf()}
+  for(const r of o.people||[])if(r)addR(sqName(r.squad)||fallback,names(r.team));for(const t in (o.dayMap||{})){const q=sqName(t);if(S.squads.includes(q))S.dayMap[q]=Math.max(+S.dayMap[q]||1,+o.dayMap[t]||1)}if(o.days&&!o.dayMap)S.dayMap[fallback]=Math.max(+S.dayMap[fallback]||1,+o.days);return {add,skip}}
 
 /* conflicts: same person in both saves but different details */
 let CF=[],SP=[];
@@ -476,18 +482,18 @@ function diffs(a,b){const d=[];
   return d}
 function showConf(){
   for(const c of SP)if(!c.df){const m=S.people.find(p=>p.id===c.id);c.df=m?diffs(m,c.inc):[]}
-  const info=[];if(CF.length)info.push(`이름·연결자가 같은데 진행 내용이 다른 사람이 ${CF.length}명 있어요. 일단 내 것을 그대로 뒀어요. 어디가 다른지 보고, 받은 걸로 바꿀지 사람마다 골라주세요.`);
+  const info=[];if(CF.length)info.push(`이름·연결자가 같은데 진행 내용이 다른 사람이 ${CF.length}명 있어요. 일단 지금 것을 그대로 뒀어요. 어디가 다른지 보고, 받은 걸로 바꿀지 사람마다 골라주세요.`);
   if(SP.length)info.push(`이름은 같은데 연결자가 다른 사람이 ${SP.length}명 있어요. 일단 각자 연결자 묶음에 따로 넣었어요. 같은 사람이면 받은 걸로 바꿀지 골라주세요.`);
   $('confInfo').innerHTML=info.map(esc).join('<br><br>');
   $('confList').innerHTML=CF.map((c,i)=>`<div class="cf${c.done?' gone':''}"><b>${esc(c.name)}</b> <small>${esc(sqLabel(c.sq))} · ${c.day}일차 · 연결자 ${esc(names(c.inc.team).join(', ')||'없음')}</small>
-    <table><tr><th></th><th>내 것</th><th>받은 것</th></tr>${c.df.map(([l,a,b])=>`<tr><th>${esc(l)}</th><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</table>
-    ${c.done?`<p class="hint">✔ ${c.done}</p>`:`<p class="hint">받은 걸로 바꾸시겠습니까?</p><div class="act"><button type="button" class="cancel" data-k="cf" data-i="${i}" data-a="keep">아니요, 내 것 유지</button><button type="button" class="save" data-k="cf" data-i="${i}" data-a="take">네, 바꿀게요</button></div>`}</div>`).join('')
+    <table><tr><th></th><th>지금 목록</th><th>받은 것${c.src?`<br><small>${esc(c.src)}</small>`:''}</th></tr>${c.df.map(([l,a,b])=>`<tr><th>${esc(l)}</th><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</table>
+    ${c.done?`<p class="hint">✔ ${c.done}</p>`:`<p class="hint">받은 걸로 바꾸시겠습니까?</p><div class="act"><button type="button" class="cancel" data-k="cf" data-i="${i}" data-a="keep">아니요, 지금 것 유지</button><button type="button" class="save" data-k="cf" data-i="${i}" data-a="take">네, 바꿀게요</button></div>`}</div>`).join('')
    +SP.map((c,i)=>`<div class="cf${c.done?' gone':''}"><b>${esc(c.name)}</b> <small>${esc(sqLabel(c.sq))} · ${c.day}일차 · 연결자가 달라요</small>
-    <table><tr><th></th><th>내 것</th><th>받은 것</th></tr><tr><th>연결자</th><td>${esc(c.a)}</td><td>${esc(c.b)}</td></tr>${c.df.map(([l,a,b])=>`<tr><th>${esc(l)}</th><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</table>
+    <table><tr><th></th><th>지금 목록</th><th>받은 것${c.src?`<br><small>${esc(c.src)}</small>`:''}</th></tr><tr><th>연결자</th><td>${esc(c.a)}</td><td>${esc(c.b)}</td></tr>${c.df.map(([l,a,b])=>`<tr><th>${esc(l)}</th><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</table>
     ${c.done?`<p class="hint">✔ ${c.done}</p>`:`<p class="hint">같은 사람이면 받은 걸로 바꾸시겠습니까?</p><div class="act"><button type="button" class="cancel" data-k="sp" data-i="${i}" data-a="keep">아니요, 다른 사람이에요</button><button type="button" class="save" data-k="sp" data-i="${i}" data-a="take">네, 바꿀게요</button></div>`}</div>`).join('');
   $('conf').classList.add('on')}
 $('confList').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b)return;const L=b.dataset.k==='sp'?SP:CF,c=L[+b.dataset.i];if(!c||c.done)return;
-  if(b.dataset.a==='keep'){c.done=b.dataset.k==='sp'?'따로 두었어요':'내 것을 유지했어요';return showConf()}
+  if(b.dataset.a==='keep'){c.done=b.dataset.k==='sp'?'따로 두었어요':'지금 것을 유지했어요';return showConf()}
   const m=S.people.find(p=>p.id===c.id);if(!m)return toast('이미 지워진 사람이에요');
   const {id,...old}=m;save(c.id,{...old,team:c.inc.team,note:c.inc.note,status:c.inc.status,fruit:c.inc.fruit,attend:c.inc.attend,visit:c.inc.visit});
   if(b.dataset.k==='sp'&&c.nid)remove(c.nid);
