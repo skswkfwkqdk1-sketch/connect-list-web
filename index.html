@@ -42,12 +42,14 @@ header{display:flex;align-items:center;gap:8px;padding:10px 14px;color:var(--ink
 header h1{font-size:19px;margin:0;flex:1;line-height:1.15;white-space:nowrap}
 header small{display:block;font-size:12px;font-weight:400;color:var(--mute)}
 header button{background:#fff1ee;color:var(--acc);font-size:13px;font-weight:700;padding:0 10px;flex:none}
+@media (max-width:400px){header{gap:5px;padding:10px 10px}header button{padding:0 7px;font-size:12.5px}header h1{font-size:17px}header small{overflow:hidden;text-overflow:ellipsis}#helpBtn{padding:0 7px}}
 </style>
 <div id="bar"><header>
   <h1>연결목록<small id="src">불러오는 중…</small></h1>
   <button id="copy">텍스트 복사</button>
   <button id="addDay">+ 일차</button>
   <button id="menu">💾 세이브</button>
+  <button id="helpBtn" aria-label="사용법">❓</button>
 </header><div id="squads"></div><div id="chips"></div></div>
 
 <style>
@@ -117,18 +119,35 @@ input,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);backgroun
 .act .cancel{background:var(--line);color:var(--ink)}
 #toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#333;color:#fff;padding:10px 16px;border-radius:99px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 #toast.on{opacity:1}
+#helpBtn{padding:0 9px;font-size:16px}
+.qa{min-height:26px;width:26px;padding:0;border-radius:50%;background:#eef3f8;color:var(--att);font-size:14px;font-weight:700;margin-left:6px;vertical-align:middle;line-height:26px}
+#help>div,#tip>div{font-size:17px;line-height:1.6}
+#help details{border:1px solid var(--line);border-radius:14px;margin-top:8px;padding:0 14px}
+#help summary{font-weight:700;padding:12px 0;cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}
+#help summary::-webkit-details-marker{display:none}
+#help summary::after{content:'＋';margin-left:auto;color:var(--mute)}
+#help details[open] summary::after{content:'－'}
+#help details[open]{background:#fffdf9}
+#help ol,#help ul{margin:0 0 12px;padding-left:22px}#help li{margin:4px 0}
+#help p{margin:0 0 12px}
+#help .lead{font-size:15px;color:var(--mute);margin:0 0 6px}
+#tip{z-index:7}#help{z-index:6}
+#tip p{margin:4px 0 0}
+#hello{position:fixed;top:calc(64px + env(safe-area-inset-top));right:10px;z-index:8;background:var(--ink);color:#fff;border-radius:14px;padding:12px 14px;font-size:15px;max-width:250px;box-shadow:0 6px 20px rgba(0,0,0,.2);text-align:left;min-height:0;line-height:1.45}
+#hello::before{content:'';position:absolute;top:-7px;right:16px;border:8px solid transparent;border-top:0;border-bottom-color:var(--ink)}
+#hello small{display:block;opacity:.7;margin-top:4px;font-size:13px}
 </style>
 <div id="sheet" class="sheet">
 <form id="f">
   <h3 id="fh">사람 추가</h3>
   <label>이름<input id="fName" required autocomplete="off"></label>
-  <label>연결자 <span id="fTeamN"></span> — 최대 3명</label>
+  <label>연결자 <span id="fTeamN"></span> — 최대 3명<button type="button" class="qa" data-tip="team">?</button></label>
   <div class="picks" id="fTeam"></div>
   <div class="inl"><input id="fTeamNew" autocomplete="off" placeholder="명단에 없는 이름"><button type="button" id="fTeamAdd">추가</button></div>
   <label>일차<input id="fDay" type="number" min="1" inputmode="numeric"></label>
-  <label>연락 상태 (다시 누르면 해제)</label>
+  <label>연락 상태 (다시 누르면 해제)<button type="button" class="qa" data-tip="status">?</button></label>
   <div class="seg" id="fStatus"></div>
-  <label>진행</label>
+  <label>진행<button type="button" class="qa" data-tip="flags">?</button></label>
   <div class="seg" id="fFlags"></div>
   <label>메모<textarea id="fNote" rows="2" placeholder="22일에 본교회에서 만나기로함"></textarea></label>
   <div class="act"><button type="button" class="del" id="fDel">삭제</button><button type="button" class="cancel" data-close>취소</button><button class="save">저장</button></div>
@@ -145,7 +164,7 @@ input,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);backgroun
   <h3 id="setH">팀 설정</h3>
   <h4>팀 이름</h4>
   <div class="inl"><input id="setName" autocomplete="off"><button type="button" id="setRen">바꾸기</button></div>
-  <h4>연결자 명단</h4>
+  <h4>연결자 명단<button type="button" class="qa" data-tip="roster">?</button></h4>
   <p class="hint">이 팀에서만 쓰는 명단이에요. 사람 추가할 때 눌러서 바로 넣을 수 있어요. 이름을 두 번 누르면 지워져요.</p>
   <div class="inl"><input id="rNew" autocomplete="off" placeholder="이름 (쉼표로 여러 명)"><button type="button" id="rAdd">추가</button></div>
   <div class="picks" id="roster"></div>
@@ -155,11 +174,11 @@ input,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);backgroun
   <button type="button" class="wide" data-close>닫기</button>
 </div></div>
 <div id="mgr" class="sheet"><div>
-  <h3>세이브 (백업 · 합치기)</h3>
+  <h3>세이브 (백업 · 합치기)<button type="button" class="qa" data-tip="save">?</button></h3>
   <h4>세이브 보내기</h4>
   <p class="hint">내 목록 전체(모든 팀)를 작은 파일로 만들어 시그널 등으로 보내요. 백업용으로 나에게 보내둬도 좋아요.</p>
   <button type="button" class="wide pri" id="exFile">세이브 파일 보내기</button>
-  <h4>세이브 가져오기</h4>
+  <h4>세이브 가져오기<button type="button" class="qa" data-tip="load">?</button></h4>
   <p class="hint" id="imHint">시그널에서 받은 세이브 파일을 누르고 '연결목록'으로 열면 바로 합쳐져요. 아니면 파일을 휴대폰에 저장한 뒤 아래 버튼으로 골라도 돼요.</p>
   <button type="button" class="wide pri" id="imFile">파일에서 가져오기</button>
   <input type="file" id="imPick" accept=".txt,text/plain" hidden>
@@ -174,10 +193,70 @@ input,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);backgroun
   <button type="button" class="wide" data-close>닫기</button>
 </div></div>
 <div id="conf" class="sheet"><div>
-  <h3>⚠️ 확인이 필요해요</h3>
+  <h3>⚠️ 확인이 필요해요<button type="button" class="qa" data-tip="merge">?</button></h3>
   <p class="warn" id="confInfo"></p>
   <div id="confList"></div>
   <button type="button" class="wide pri" data-close>확인했어요</button>
+</div></div>
+<div id="help" class="sheet"><div>
+  <h3>❓ 사용법</h3>
+  <p class="lead">궁금한 항목을 누르면 펼쳐져요. 화면 곳곳의 작은 <b style="color:var(--att)">?</b> 를 눌러도 그 부분 설명을 볼 수 있어요.</p>
+  <details data-h="start"><summary>👀 화면 보는 법</summary>
+    <ul><li>맨 위에서 <b>팀</b>을 고르면 그 팀 목록만 보여요.</li>
+    <li>아래로 내리면 <b>요약 → 1일차 → 2일차…</b> 순서로 나와요.</li>
+    <li><b>요약</b>, <b>1일차</b> 같은 동그란 버튼을 누르면 그 일차로 바로 가요.</li>
+    <li>일차 안에서는 같은 <b>연결자끼리 묶여서</b> 보여요.</li></ul></details>
+  <details data-h="add"><summary>➕ 사람 추가 · 고치기</summary>
+    <ol><li>일차 카드 맨 아래 <b>[+ 사람 추가]</b>를 눌러요.</li>
+    <li>이름을 적고, 연결자를 눌러 골라요.</li>
+    <li>연락 상태와 진행을 눌러 표시해요. 메모는 적고 싶을 때만 적어요.</li>
+    <li><b>[저장]</b>을 누르면 끝이에요.</li></ol>
+    <p>고치거나 지울 때는 목록에서 <b>사람 이름을 누르면</b> 돼요. 지울 때는 [삭제]를 한 번 더 눌러야 지워져요.</p></details>
+  <details data-h="team"><summary>🤝 연결자 고르기</summary>
+    <ul><li>연결자는 <b>최대 3명</b>까지 고를 수 있어요.</li>
+    <li>누른 순서대로 <b>1, 2, 3</b> 번호가 붙어요. 다시 누르면 빠져요.</li>
+    <li>명단에 없는 사람은 아래 칸에 적고 <b>[추가]</b>를 눌러요.</li>
+    <li>연결자가 같은 사람들은 목록에서 <b>한 묶음</b>으로 모여요.</li></ul></details>
+  <details data-h="status"><summary>🔗 연락 상태</summary>
+    <ul><li><b>🔗 연락중</b> — 지금 연락이 되고 있어요.</li>
+    <li><b>⏳ 연락안됨</b> — 아직 연락이 안 닿았어요.</li>
+    <li><b>✂️ 연결끊김</b> — 연결이 끊어졌어요.</li></ul>
+    <p>셋 중 <b>하나만</b> 고를 수 있어요. 고른 걸 다시 누르면 해제돼요.</p></details>
+  <details data-h="flags"><summary>🍎 진행 (방문 · 출석 · 열매)</summary>
+    <ul><li><b>🏠 방문</b>, <b>✅ 출석</b>, <b>🍎 열매</b>는 해당되는 걸 <b>모두</b> 눌러요.</li>
+    <li>다시 누르면 꺼져요.</li>
+    <li>요약 카드에 몇 명인지 숫자로 모여요.</li></ul></details>
+  <details data-h="day"><summary>📅 일차 늘리기</summary>
+    <p>맨 위 <b>[+ 일차]</b>를 누르면 다음 일차 카드가 생겨요. 사람을 고칠 때 <b>일차</b> 숫자를 바꾸면 다른 일차로 옮겨져요.</p></details>
+  <details data-h="roster"><summary>⚙ 팀 만들기 · 팀 설정</summary>
+    <ul><li><b>[+ 새 팀]</b>을 누르면 새 팀을 만들어요. 새 팀은 1일차부터 시작해요.</li>
+    <li>지금 고른 팀을 <b>한 번 더 누르면 ⚙ 설정</b>이 열려요.</li>
+    <li>설정에서 팀 이름 바꾸기, <b>연결자 명단</b> 적기, 팀 지우기를 할 수 있어요.</li>
+    <li>명단에 적어두면 사람 추가할 때 눌러서 바로 넣을 수 있어요. 명단의 이름을 <b>두 번 누르면</b> 지워져요.</li></ul></details>
+  <details data-h="copy"><summary>📋 텍스트 복사</summary>
+    <p>맨 위 <b>[텍스트 복사]</b>를 누르면 모든 팀의 목록이 글로 복사돼요. 단톡방이나 메모에 <b>붙여넣기</b> 하면 돼요.</p></details>
+  <details data-h="save"><summary>💾 세이브 보내기 (백업)</summary>
+    <ol><li>맨 위 <b>[💾 세이브]</b>를 눌러요.</li>
+    <li><b>[세이브 파일 보내기]</b>를 누르고 시그널에서 받을 사람을 골라요.</li></ol>
+    <p>목록은 <b>이 휴대폰에만</b> 저장돼요. 가끔 <b>나에게</b> 세이브 파일을 보내두면 폰을 바꾸거나 앱을 지워도 되살릴 수 있어요.</p></details>
+  <details data-h="load"><summary>📥 세이브 받기 (합치기)</summary>
+    <p><b>안드로이드</b>: 시그널에서 받은 파일을 누르고 <b>'연결목록'</b>으로 열면 바로 합쳐져요.</p>
+    <p><b>아이폰</b>: 파일을 길게 눌러 <b>'파일에 저장'</b> → 앱에서 [💾 세이브] → <b>[파일에서 가져오기]</b>로 골라요.</p>
+    <p>받은 목록은 내 목록 <b>위에 합쳐질 뿐</b>, 내 목록이 지워지지 않아요.</p></details>
+  <details data-h="merge"><summary>⚠️ 합칠 때 확인 창</summary>
+    <ul><li><b>같은 일차·이름·연결자</b>면 한 사람으로 합쳐요. 연결자 순서나 띄어쓰기는 달라도 괜찮아요.</li>
+    <li>같은 사람인데 <b>진행 내용이 다르면</b> "받은 걸로 바꾸시겠습니까?" 하고 물어봐요. [네]를 누르면 받은 걸로, [아니요]를 누르면 내 것 그대로예요.</li>
+    <li><b>이름은 같은데 연결자가 다르면</b> 일단 따로 넣고 물어봐요. 같은 사람이면 [네]를 눌러 하나로 합쳐요.</li>
+    <li>이름에 오타가 있으면 다른 사람으로 들어가니, 목록에서 지워주세요.</li></ul></details>
+  <details data-h="iphone"><summary>📱 아이폰에서 쓰기 · 앱 업데이트</summary>
+    <p><b>아이폰</b>: 사파리로 <b>skswkfwkqdk1-sketch.github.io/connect-list-web</b> 을 열고, 공유 버튼 → <b>'홈 화면에 추가'</b>를 누르면 앱처럼 쓸 수 있어요.</p>
+    <p><b>안드로이드 업데이트</b>: 새 APK를 받아 그대로 설치하면 목록은 남아 있어요.</p></details>
+  <button type="button" class="wide pri" data-close>닫기</button>
+</div></div>
+<div id="tip" class="sheet"><div>
+  <h3 id="tipH"></h3>
+  <div id="tipB"></div>
+  <div class="act"><button type="button" class="cancel" id="tipMore">전체 사용법 보기</button><button type="button" class="save" data-close>알겠어요</button></div>
 </div></div>
 <div id="toast"></div>
 <script>
@@ -352,6 +431,21 @@ $('exFile').onclick=()=>{const c=makeCode(),n=fname();
 $('imFile').onclick=()=>{if(window.Android&&Android.pickFile)Android.pickFile();else $('imPick').click()};
 $('imPick').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)importCode(await f.text())};
 window.toast=toast;
+/* help */
+function openHelp(key){const h=$('help');h.querySelectorAll('details').forEach(d=>d.open=!!key&&d.dataset.h===key);h.classList.add('on');
+  const d=key&&h.querySelector(`details[data-h="${key}"]`);h.firstElementChild.scrollTop=0;if(d)setTimeout(()=>d.scrollIntoView({block:'start'}),30)}
+let tipKey='';
+$('helpBtn').onclick=()=>{hideHello();openHelp()};
+document.addEventListener('click',e=>{const q=e.target.closest('.qa');if(!q)return;e.preventDefault();e.stopPropagation();
+  const d=$('help').querySelector(`details[data-h="${q.dataset.tip}"]`);if(!d)return;tipKey=q.dataset.tip;
+  $('tipH').textContent=d.querySelector('summary').textContent;
+  $('tipB').innerHTML=[...d.children].filter(c=>c.tagName!=='SUMMARY').map(c=>c.outerHTML).join('');
+  $('tip').classList.add('on')},true);
+$('tipMore').onclick=()=>{$('tip').classList.remove('on');openHelp(tipKey)};
+const HK='connect-list-help-seen';
+function hideHello(){const b=$('hello');if(b)b.remove();try{localStorage.setItem(HK,'1')}catch{}}
+try{if(!localStorage.getItem(HK)){const b=document.createElement('button');b.id='hello';b.type='button';
+  b.innerHTML='❓ 를 누르면 사용법을 볼 수 있어요<small>눌러서 닫기</small>';b.onclick=hideHello;document.body.appendChild(b)}}catch{}
 if(!window.Android)$('imHint').textContent="시그널에서 받은 세이브 파일을 길게 눌러 '파일에 저장'한 뒤, 아래 버튼으로 그 파일을 골라주세요.";
 window.receiveSave=t=>{const go=()=>S.mode?importCode(t):setTimeout(go,200);go()};
 $('imGo').onclick=()=>importCode($('imText').value);
