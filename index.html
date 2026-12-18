@@ -273,9 +273,10 @@ let db=null;
 
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200)}
 const names=t=>String(t||'').split(',').map(x=>x.trim()).filter(Boolean);
-const teamKey=t=>names(t).slice().sort().join(',');
+const teamKey=t=>names(t).map(x=>x.replace(/\s+/g,'').toLowerCase()).sort().join(',');
 const nkey=n=>String(n||'').replace(/\s+/g,'').toLowerCase();
 const sqName=t=>String(t||'').trim().replace(/\s*팀$/,'');
+const sqMatch=t=>{const n=sqName(t);return n&&(S.squads.find(x=>nkey(x)===nkey(n))||n)};
 const sqLabel=t=>t+'팀';
 const sqOf=p=>p.squad||S.squads[0];
 const mine=()=>S.people.filter(p=>sqOf(p)===S.sq);
@@ -361,7 +362,7 @@ $('roster').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dat
   S.roster=S.roster.filter(n=>n!==b.dataset.n);saveRoster();paintRoster()};
 function openMgr(){$('imText').value='';$('mgr').classList.add('on')}
 $('menu').onclick=()=>{if(!S.mode)return toast('아직 불러오는 중이에요');openMgr()};
-function addSquad(t){t=sqName(t);if(!t)return false;if(S.squads.includes(t)){toast('이미 있는 팀이에요');return false}S.squads.push(t);return true}
+function addSquad(t){t=sqName(t);if(!t)return false;if(S.squads.some(x=>nkey(x)===nkey(t))){toast('이미 있는 팀이에요');return false}S.squads.push(t);return true}
 $('nsGo').onclick=()=>{const t=sqName($('nsName').value);if(!t)return toast('팀 이름을 적어주세요');if(!addSquad(t))return;
   S.rosters[t]=[...new Set(names($('nsRoster').value))];S.sq=t;S.cur=0;saveMeta();render();scrollTo(0,0);$('newSq').classList.remove('on');
   toast(sqLabel(t)+'을 만들었어요 · 1일차부터 시작')};
@@ -460,17 +461,17 @@ function importAll(list){CF=[];SP=[];let add=0,skip=0,ok=0,bad=0;
 function importCode(txt,src){
   let o;try{o=dec(String(txt||''))}catch{return null}
   const tk=t=>names(t).map(nkey).sort().join(',');const nk=p=>sqOf(p)+'|'+nkey(p.name)+'|'+(+p.day||1);const keyOf=p=>nk(p)+'|'+tk(p.team);const have=new Map(S.people.map(p=>[keyOf(p),p]));const byName=new Map();for(const p of S.people){const q=nk(p);if(!byName.has(q))byName.set(q,[]);byName.get(q).push(p)}const seen=new Set();const fallback=S.sq;let add=0,skip=0,base=Date.now()+Math.floor(Math.random()*1e6);
-  for(const r of o.people||[]){if(!r||!r.name)continue;const day=Math.max(1,+r.day||1),sq=sqName(r.squad)||fallback,k=sq+'|'+nkey(r.name)+'|'+day+'|'+tk(r.team);if(!S.squads.includes(sq))S.squads.push(sq);
+  for(const r of o.people||[]){if(!r||!r.name)continue;const day=Math.max(1,+r.day||1),sq=sqMatch(r.squad)||fallback,k=sq+'|'+nkey(r.name)+'|'+day+'|'+tk(r.team);if(!S.squads.includes(sq))S.squads.push(sq);
     const rec={name:String(r.name).trim(),team:names(r.team).slice(0,3).join(', '),day,note:String(r.note||'').trim(),status:ST[r.status]?r.status:'',fruit:!!r.fruit,attend:!!r.attend,visit:!!r.visit,squad:sq,order:base+add};
     if(seen.has(k))continue;seen.add(k);
     if(have.has(k)){skip++;const m=have.get(k),df=diffs(m,rec);if(df.length)CF.push({id:m.id,sq,day,name:m.name,inc:rec,df,src});continue}
     const twin=(byName.get(sq+'|'+nkey(rec.name)+'|'+day)||[])[0];const nid='p'+(base+add).toString(36)+Math.random().toString(36).slice(2,5);if(twin)SP.push({sq,day,name:rec.name,id:twin.id,nid,inc:rec,src,a:names(twin.team).join(', ')||'없음',b:names(rec.team).join(', ')||'없음'});
     have.set(k,rec);
     save(nid,rec,true);add++}
-  const addR=(sq,list)=>{const R=S.rosters[sq]||(S.rosters[sq]=[]);for(let n of list){n=String(n||'').trim();if(n&&!R.includes(n))R.push(n)}};
-  for(const t in (o.rosters||{})){const q=sqName(t);if(!q)continue;if(!S.squads.includes(q))S.squads.push(q);addR(q,o.rosters[t]||[])}
+  const addR=(sq,list)=>{const R=S.rosters[sq]||(S.rosters[sq]=[]);for(let n of list){n=String(n||'').trim();if(n&&!R.some(x=>nkey(x)===nkey(n)))R.push(n)}};
+  for(const t in (o.rosters||{})){const q=sqMatch(t);if(!q)continue;if(!S.squads.includes(q))S.squads.push(q);addR(q,o.rosters[t]||[])}
   if(o.roster)addR(fallback,o.roster);
-  for(const r of o.people||[])if(r)addR(sqName(r.squad)||fallback,names(r.team));for(const t in (o.dayMap||{})){const q=sqName(t);if(S.squads.includes(q))S.dayMap[q]=Math.max(+S.dayMap[q]||1,+o.dayMap[t]||1)}if(o.days&&!o.dayMap)S.dayMap[fallback]=Math.max(+S.dayMap[fallback]||1,+o.days);return {add,skip}}
+  for(const r of o.people||[])if(r)addR(sqMatch(r.squad)||fallback,names(r.team));for(const t in (o.dayMap||{})){const q=sqMatch(t);if(S.squads.includes(q))S.dayMap[q]=Math.max(+S.dayMap[q]||1,+o.dayMap[t]||1)}if(o.days&&!o.dayMap)S.dayMap[fallback]=Math.max(+S.dayMap[fallback]||1,+o.days);return {add,skip}}
 
 /* conflicts: same person in both saves but different details */
 let CF=[],SP=[];
