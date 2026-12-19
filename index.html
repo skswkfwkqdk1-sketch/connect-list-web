@@ -42,6 +42,7 @@ header{display:flex;align-items:center;gap:8px;padding:10px 14px;color:var(--ink
 header h1{font-size:19px;margin:0;flex:1;line-height:1.15;white-space:nowrap}
 header small{display:block;font-size:12px;font-weight:400;color:var(--mute)}
 header button{background:#fff1ee;color:var(--acc);font-size:13px;font-weight:700;padding:0 10px;flex:none}
+html[lang=ja] header h1{font-size:16px;letter-spacing:-.3px}html[lang=ja] header h1 small{font-size:10.5px}
 @media (max-width:400px){header{gap:5px;padding:10px 10px}header button{padding:0 7px;font-size:12.5px}header h1{font-size:17px}header small{overflow:hidden;text-overflow:ellipsis}#helpBtn{padding:0 7px}}
 </style>
 <div id="bar"><header>
@@ -133,9 +134,15 @@ input,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);backgroun
 #help .lead{font-size:15px;color:var(--mute);margin:0 0 6px}
 #tip{z-index:7}#help{z-index:6}
 #tip p{margin:4px 0 0}
-#hello{position:fixed;top:calc(64px + env(safe-area-inset-top));right:10px;z-index:8;background:var(--ink);color:#fff;border-radius:14px;padding:12px 14px;font-size:15px;max-width:250px;box-shadow:0 6px 20px rgba(0,0,0,.2);text-align:left;min-height:0;line-height:1.45}
+#hello{cursor:pointer;position:fixed;top:calc(64px + env(safe-area-inset-top));right:10px;z-index:8;background:var(--ink);color:#fff;border-radius:14px;padding:12px 14px;font-size:15px;max-width:250px;box-shadow:0 6px 20px rgba(0,0,0,.2);text-align:left;min-height:0;line-height:1.45}
 #hello::before{content:'';position:absolute;top:-7px;right:16px;border:8px solid transparent;border-top:0;border-bottom-color:var(--ink)}
 #hello small{display:block;opacity:.7;margin-top:4px;font-size:13px}
+#hello .ht{font-weight:700}
+.lang{display:flex;gap:8px;margin:10px 0 4px}
+.lang button{flex:1;min-height:40px;border-radius:12px;background:#eef1f4;color:var(--ink);font-weight:700;font-size:15px}
+.lang button.on{background:var(--ink);color:#fff}
+#hello .lang button{min-height:34px;font-size:14px;background:#ffffff26;color:#fff}
+#hello .lang button.on{background:#fff;color:var(--ink)}
 </style>
 <div id="sheet" class="sheet">
 <form id="f">
@@ -175,6 +182,7 @@ input,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);backgroun
 </div></div>
 <div id="mgr" class="sheet"><div>
   <h3>세이브 (백업 · 합치기)<button type="button" class="qa" data-tip="save">?</button></h3>
+  <div class="lang"><button type="button" data-lang="ko">한국어</button><button type="button" data-lang="ja">日本語</button></div>
   <h4>세이브 보내기</h4>
   <p class="hint">내 목록 전체(모든 팀)를 작은 파일로 만들어 시그널 등으로 보내요. 백업용으로 나에게 보내둬도 좋아요.</p>
   <button type="button" class="wide pri" id="exFile">세이브 파일 보내기</button>
@@ -200,6 +208,7 @@ input,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);backgroun
 </div></div>
 <div id="help" class="sheet"><div>
   <h3>❓ 사용법</h3>
+  <div class="lang"><button type="button" data-lang="ko">한국어</button><button type="button" data-lang="ja">日本語</button></div>
   <p class="lead">궁금한 항목을 누르면 펼쳐져요. 화면 곳곳의 작은 <b style="color:var(--att)">?</b> 를 눌러도 그 부분 설명을 볼 수 있어요.</p>
   <details data-h="start"><summary>👀 화면 보는 법</summary>
     <ul><li>맨 위에서 <b>팀</b>을 고르면 그 팀 목록만 보여요.</li>
@@ -245,7 +254,7 @@ input,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);backgroun
     <p><b>여러 파일</b>도 한 번에 돼요. [파일에서 가져오기]에서 여러 개를 함께 고르면 모두 합쳐져요.</p>
     <p>받은 목록은 내 목록 <b>위에 합쳐질 뿐</b>, 내 목록이 지워지지 않아요.</p></details>
   <details data-h="merge"><summary>⚠️ 합칠 때 확인 창</summary>
-    <ul><li><b>같은 일차·이름·연결자</b>면 한 사람으로 합쳐요. 연결자 순서나 띄어쓰기는 달라도 괜찮아요.</li>
+    <ul><li><b>같은 일차·이름·연결자</b>면 한 사람으로 합쳐요. 연결자 순서·띄어쓰기·대소문자는 달라도 괜찮아요.</li>
     <li>같은 사람인데 <b>진행 내용이 다르면</b> "받은 걸로 바꾸시겠습니까?" 하고 물어봐요. [네]를 누르면 받은 걸로, [아니요]를 누르면 지금 것 그대로예요.</li>
     <li><b>이름은 같은데 연결자가 다르면</b> 일단 따로 넣고 물어봐요. 같은 사람이면 [네]를 눌러 하나로 합쳐요.</li>
     <li>이름에 오타가 있으면 다른 사람으로 들어가니, 목록에서 지워주세요.</li></ul></details>
@@ -270,14 +279,41 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const deck=$('deck');
 let db=null;
+/* i18n (ko / ja) */
+const JA={"연결목록": "つながりリスト", "불러오는 중…": "読み込み中…", "이 기기에만 저장됨": "この端末に保存", "텍스트 복사": "コピー", "+ 일차": "+ 日目", "💾 세이브": "💾 セーブ", "팀": "チーム", "⚙ 설정": "⚙ 設定", "+ 새 팀": "+ 新チーム", "요약": "まとめ", "전체": "全体", "명": "人", "🔗 연락중": "🔗 連絡中", "⏳ 연락안됨": "⏳ 連絡つかず", "✂️ 연결끊김": "✂️ つながり切れ", "🏠 방문": "🏠 訪問", "✅ 출석": "✅ 出席", "🍎 열매": "🍎 実り", "아직 연결된 사람이 없어요": "まだつながった人がいません", "+ 사람 추가": "+ 人を追加", "사람 추가": "人を追加", "수정": "編集", "이름": "名前", "연결자": "つなぎ手", "— 최대 3명": "— 最大3人", "추가": "追加", "일차": "何日目", "연락 상태 (다시 누르면 해제)": "連絡状況（もう一度押すと解除）", "진행": "進捗", "메모": "メモ", "삭제": "削除", "취소": "キャンセル", "저장": "保存", "새 팀 만들기": "新しいチームを作る", "새 팀은 1일차부터 시작하고, 연결자 명단도 새로 적어요.": "新しいチームは1日目から始まり、つなぎ手の名簿も新しく書きます。", "팀 이름": "チーム名", "이 팀의 연결자 (쉼표로 여러 명, 나중에 적어도 돼요)": "このチームのつなぎ手（カンマで複数人、あとで書いてもOK）", "만들기": "作る", "팀 설정": "チーム設定", "바꾸기": "変更", "연결자 명단": "つなぎ手の名簿", "이 팀에서만 쓰는 명단이에요. 사람 추가할 때 눌러서 바로 넣을 수 있어요. 이름을 두 번 누르면 지워져요.": "このチーム専用の名簿です。人を追加するとき、押してすぐ入れられます。名前を2回押すと消えます。", "아직 비어 있어요": "まだ空です", "팀 지우기": "チームを削除", "닫기": "閉じる", "세이브 (백업 · 합치기)": "セーブ（バックアップ・統合）", "세이브 보내기": "セーブを送る", "내 목록 전체(모든 팀)를 작은 파일로 만들어 시그널 등으로 보내요. 백업용으로 나에게 보내둬도 좋아요.": "自分のリスト全体（すべてのチーム）を小さなファイルにして、Signalなどで送ります。バックアップとして自分宛てに送っておくのもおすすめです。", "세이브 파일 보내기": "セーブファイルを送る", "세이브 가져오기": "セーブを取り込む", "시그널에서 받은 세이브 파일을 누르고 '연결목록'으로 열면 바로 합쳐져요. 아니면 파일을 휴대폰에 저장한 뒤 아래 버튼으로 골라도 돼요. 여러 파일을 한 번에 골라도 돼요.": "Signalで受け取ったセーブファイルをタップして「つながりリスト」で開くと、すぐに統合されます。または、ファイルをスマホに保存してから下のボタンで選んでもOKです。複数ファイルをまとめて選んでもOKです。", "시그널에서 받은 세이브 파일을 길게 눌러 '파일에 저장'한 뒤, 아래 버튼으로 골라주세요. 여러 파일을 한 번에 골라도 돼요.": "Signalで受け取ったセーブファイルを長押しして「ファイルに保存」したあと、下のボタンで選んでください。複数ファイルをまとめて選んでもOKです。", "파일에서 가져오기": "ファイルから取り込む", "코드로 주고받기 (예전 방식)": "コードでやり取り（旧方式）", "세이브 코드 보내기": "セーブコードを送る", "세이브 코드 복사": "セーブコードをコピー", "받은 세이브 코드를 붙여넣으면 내 목록에 합쳐요. 같은 일차에 이름·연결자가 같으면 한 사람으로 합치고, 진행 내용이 다르면 어디가 다른지 알려줘요. 새 사람은 같은 연결자 묶음에 모여요.": "受け取ったセーブコードを貼り付けると、自分のリストに統合されます。同じ日目で名前・つなぎ手が同じなら1人にまとめ、進捗が違えばどこが違うか知らせます。新しい人は同じつなぎ手のグループに入ります。", "클립보드에서 붙여넣기": "クリップボードから貼り付け", "코드 가져오기": "コードを取り込む", "⚠️ 확인이 필요해요": "⚠️ 確認が必要です", "확인했어요": "確認しました", "❓ 사용법": "❓ 使い方", "궁금한 항목을 누르면 펼쳐져요. 화면 곳곳의 작은": "気になる項目を押すと開きます。画面のあちこちにある小さな", "를 눌러도 그 부분 설명을 볼 수 있어요.": "を押しても、その部分の説明が見られます。", "전체 사용법 보기": "使い方をすべて見る", "알겠어요": "わかりました", "❓ 를 누르면 사용법을 볼 수 있어요": "❓ を押すと使い方が見られます", "눌러서 닫기": "押すと閉じます", "사용법": "使い方", "명단에 없는 이름": "名簿にない名前", "22일에 본교회에서 만나기로함": "22日に会う約束", "예: B": "例: B", "김준성, 김민준": "田中, 佐藤", "이름 (쉼표로 여러 명)": "名前（カンマで複数人）", "{0} 요약": "{0}のまとめ", "연결자 없음": "つなぎ手なし", "아직 불러오는 중이에요": "まだ読み込み中です", "연결자는 최대 3명까지예요": "つなぎ手は最大3人までです", "저장했어요": "保存しました", "삭제했어요": "削除しました", "정말 삭제?": "本当に削除？", "위의 팀 이름(⚙ 설정)을 눌러 연결자 명단을 적어두면 여기서 고를 수 있어요": "上のチーム名（⚙ 設定）を押してつなぎ手の名簿を書いておくと、ここから選べます", "{0}명 추가했어요": "{0}人を追加しました", "한 번 더 누르면 삭제돼요": "もう一度押すと削除されます", "이미 있는 팀이에요": "すでにあるチームです", "팀 이름을 적어주세요": "チーム名を入力してください", "{0}을 만들었어요 · 1일차부터 시작": "{0}を作成しました · 1日目から開始", "팀이 하나뿐이라 지울 수 없어요. 새 팀을 먼저 만들어 주세요.": "チームが1つしかないので削除できません。先に新しいチームを作ってください。", "{0} 지우기": "{0}を削除", "{0}에 있는 {1}명과 연결자 명단이 함께 지워져요. 되돌릴 수 없으니 필요하면 먼저 세이브로 백업하세요.": "{0}の{1}人とつなぎ手の名簿がいっしょに削除されます。元に戻せないので、必要なら先にセーブでバックアップしてください。", "이 팀에는 아직 사람이 없어요.": "このチームにはまだ人がいません。", "{0} 설정": "{0}の設定", "이름을 적어주세요": "名前を入力してください", "팀 이름을 바꿨어요": "チーム名を変更しました", "정말 지울까요? 한 번 더 누르세요": "本当に削除しますか？もう一度押してください", "{0}을 지웠어요": "{0}を削除しました", "저장 실패 — 권한을 확인해 주세요": "保存に失敗しました — 権限を確認してください", "삭제 실패": "削除に失敗しました", "◇ {0} {1} 연결목록 ◇": "◇ {0} {1} つながりリスト ◇", "복사할 내용이 없어요": "コピーする内容がありません", "복사했어요 — 시그널에 붙여넣기": "コピーしました — Signalに貼り付けてください", "복사가 막혔어요": "コピーがブロックされました", "세이브 코드를 복사했어요": "セーブコードをコピーしました", "클립보드가 비어 있어요": "クリップボードが空です", "직접 붙여넣어 주세요": "手動で貼り付けてください", "세이브 파일을 저장했어요": "セーブファイルを保存しました", "연결목록 세이브 파일이 없어요": "つながりリストのセーブファイルがありません", "연결목록 세이브가 아니에요": "つながりリストのセーブではありません", "파일 {0}개 · ": "ファイル{0}件 · ", "{0}명 추가": "{0}人追加", " · 같은 {0}명 합침": " · 同じ{0}人を統合", " · 확인 {0}명": " · 確認{0}人", " · 세이브 아닌 파일 {0}개": " · セーブではないファイル{0}件", "상태": "状況", "있음": "あり", "없음": "なし", "이름·연결자가 같은데 진행 내용이 다른 사람이 {0}명 있어요. 일단 지금 것을 그대로 뒀어요. 어디가 다른지 보고, 받은 걸로 바꿀지 사람마다 골라주세요.": "名前・つなぎ手が同じなのに進捗が違う人が{0}人います。ひとまず今のものはそのままにしてあります。どこが違うか見て、受け取ったものに変更するか、人ごとに選んでください。", "이름은 같은데 연결자가 다른 사람이 {0}명 있어요. 일단 각자 연결자 묶음에 따로 넣었어요. 같은 사람이면 받은 걸로 바꿀지 골라주세요.": "名前は同じでつなぎ手が違う人が{0}人います。ひとまずそれぞれのつなぎ手のグループに別々に入れました。同じ人なら、受け取ったものに変更するか選んでください。", "{0} · {1} · 연결자 {2}": "{0} · {1} · つなぎ手 {2}", "{0} · {1} · 연결자가 달라요": "{0} · {1} · つなぎ手が違います", "지금 목록": "今のリスト", "받은 것": "受け取ったもの", "받은 걸로 바꾸시겠습니까?": "受け取ったものに変更しますか？", "아니요, 지금 것 유지": "いいえ、そのまま", "네, 바꿀게요": "はい、変更", "같은 사람이면 받은 걸로 바꾸시겠습니까?": "同じ人なら、受け取ったものに変更しますか？", "아니요, 다른 사람이에요": "いいえ、別の人", "따로 두었어요": "別々のままにしました", "지금 것을 유지했어요": "今のままにしました", "받은 걸로 바꿨어요": "受け取ったものに変更しました", "이미 지워진 사람이에요": "すでに削除された人です", "{0} 받은 걸로 바꿨어요": "{0}を受け取ったものに変更しました", "자동 저장 · 모든 기기 동기화": "自動保存 · すべての端末で同期", "불러오기 실패": "読み込みに失敗しました", "연결이 느려요…": "接続が遅いです…", "연결목록세이브_": "つながりリスト_セーブ_"};
+const JA_HELP={"start": "<summary>👀 画面の見方</summary>\n    <ul><li>一番上で<b>チーム</b>を選ぶと、そのチームのリストだけが表示されます。</li>\n    <li>下にスクロールすると<b>まとめ → 1日目 → 2日目…</b>の順に出てきます。</li>\n    <li><b>まとめ</b>や<b>1日目</b>などの丸いボタンを押すと、その日目にすぐ移動します。</li>\n    <li>各日目の中では、同じ<b>つなぎ手ごとにまとまって</b>表示されます。</li></ul>", "add": "<summary>➕ 人の追加・編集</summary>\n    <ol><li>日目カードの一番下にある<b>[+ 人を追加]</b>を押します。</li>\n    <li>名前を書き、つなぎ手を押して選びます。</li>\n    <li>連絡状況と進捗を押して印をつけます。メモは書きたいときだけ書きます。</li>\n    <li><b>[保存]</b>を押せば完了です。</li></ol>\n    <p>編集や削除は、リストの<b>人の名前を押す</b>とできます。削除は[削除]をもう一度押すと消えます。</p>", "team": "<summary>🤝 つなぎ手の選び方</summary>\n    <ul><li>つなぎ手は<b>最大3人</b>まで選べます。</li>\n    <li>押した順に<b>1、2、3</b>と番号がつきます。もう一度押すと外れます。</li>\n    <li>名簿にない人は、下の欄に書いて<b>[追加]</b>を押します。</li>\n    <li>つなぎ手が同じ人たちは、リストで<b>ひとまとまり</b>になります。</li></ul>", "status": "<summary>🔗 連絡状況</summary>\n    <ul><li><b>🔗 連絡中</b> — 今、連絡が取れています。</li>\n    <li><b>⏳ 連絡つかず</b> — まだ連絡がつながっていません。</li>\n    <li><b>✂️ つながり切れ</b> — つながりが切れました。</li></ul>\n    <p>3つのうち<b>1つだけ</b>選べます。選んだものをもう一度押すと解除されます。</p>", "flags": "<summary>🍎 進捗（訪問・出席・実り）</summary>\n    <ul><li><b>🏠 訪問</b>、<b>✅ 出席</b>、<b>🍎 実り</b>は、当てはまるものを<b>すべて</b>押します。</li>\n    <li>もう一度押すとオフになります。</li>\n    <li>まとめカードに人数が集計されます。</li></ul>", "day": "<summary>📅 日目を増やす</summary>\n    <p>一番上の<b>[+ 日目]</b>を押すと、次の日目のカードができます。人を編集するときに<b>日目</b>の数字を変えると、別の日目に移ります。</p>", "roster": "<summary>⚙ チーム作成・チーム設定</summary>\n    <ul><li><b>[+ 新チーム]</b>を押すと新しいチームを作れます。新しいチームは1日目から始まります。</li>\n    <li>今選んでいるチームを<b>もう一度押すと⚙ 設定</b>が開きます。</li>\n    <li>設定では、チーム名の変更、<b>つなぎ手の名簿</b>の記入、チームの削除ができます。</li>\n    <li>名簿に書いておくと、人を追加するときに押してすぐ入れられます。名簿の名前を<b>2回押すと</b>消えます。</li></ul>", "copy": "<summary>📋 リストをコピー</summary>\n    <p>一番上の<b>[コピー]</b>を押すと、すべてのチームのリストが文字でコピーされます。グループチャットやメモに<b>貼り付け</b>てください。</p>", "save": "<summary>💾 セーブを送る（バックアップ）</summary>\n    <ol><li>一番上の<b>[💾 セーブ]</b>を押します。</li>\n    <li><b>[セーブファイルを送る]</b>を押して、Signalで送る相手を選びます。</li></ol>\n    <p>リストは<b>このスマホの中だけ</b>に保存されます。ときどき<b>自分宛て</b>にセーブファイルを送っておくと、機種変更やアプリの削除をしても元に戻せます。</p>", "load": "<summary>📥 セーブを受け取る（統合）</summary>\n    <p><b>Android</b>: Signalで受け取ったファイルをタップして<b>「つながりリスト」</b>で開くと、すぐに統合されます。</p>\n    <p><b>iPhone</b>: ファイルを長押しして<b>「ファイルに保存」</b> → アプリで[💾 セーブ] → <b>[ファイルから取り込む]</b>で選びます。</p>\n    <p><b>複数のファイル</b>もまとめて取り込めます。[ファイルから取り込む]で複数選ぶと、すべて統合されます。</p>\n    <p>受け取ったリストは自分のリストに<b>足されるだけ</b>で、自分のリストが消えることはありません。</p>", "merge": "<summary>⚠️ 統合時の確認画面</summary>\n    <ul><li><b>同じ日目・名前・つなぎ手</b>なら1人にまとめます。つなぎ手の順番・スペース・大文字小文字が違ってもOKです。</li>\n    <li>同じ人なのに<b>進捗が違う</b>ときは「受け取ったものに変更しますか？」と聞きます。[はい]を押すと受け取ったものに、[いいえ]を押すと今のままです。</li>\n    <li><b>名前は同じでつなぎ手が違う</b>ときは、まず別々に入れてから聞きます。同じ人なら[はい]を押して1人にまとめます。</li>\n    <li>名前に誤字があると別の人として入るので、リストから削除してください。</li></ul>", "iphone": "<summary>📱 iPhoneでの使い方・アプリの更新</summary>\n    <p><b>iPhone</b>: Safariで<b>skswkfwkqdk1-sketch.github.io/connect-list-web</b> を開き、共有ボタン → <b>「ホーム画面に追加」</b>を押すと、アプリのように使えます。</p>\n    <p><b>Androidの更新</b>: 新しいAPKをダウンロードして、そのままインストールすればリストは残ります。</p>"};
+let LANG='ko';
+const tr=(k,...a)=>{if(!k)return k;let s=(LANG==='ja'&&JA[k])||k;a.forEach((v,i)=>{s=s.split('{'+i+'}').join(v)});return s};
+const dayL=d=>LANG==='ja'?d+'日目':d+'일차';
+const KOTXT=[],KOATTR=[],KOHELP=new Map();
+function captureStatic(){
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
+  while(n=w.nextNode()){const p=n.parentElement;if(!p||p.closest('script,style,details[data-h],.lang'))continue;if(/[가-힣]/.test(n.nodeValue))KOTXT.push([n,n.nodeValue])}
+  document.querySelectorAll('[placeholder],[aria-label]').forEach(e=>['placeholder','aria-label'].forEach(a=>{const v=e.getAttribute(a);if(v&&/[가-힣]/.test(v))KOATTR.push([e,a,v])}));
+  document.querySelectorAll('details[data-h]').forEach(d=>KOHELP.set(d,d.innerHTML))}
+function applyLang(){
+  const ja=LANG==='ja';
+  for(const [n,o] of KOTXT){const m=o.match(/^(\s*)([\s\S]*?)(\s*)$/);n.nodeValue=m[1]+((ja&&JA[m[2]])||m[2])+m[3]}
+  for(const [e,a,v] of KOATTR)e.setAttribute(a,(ja&&JA[v])||v);
+  for(const [d,h] of KOHELP)d.innerHTML=(ja&&JA_HELP[d.dataset.h])||h;
+  document.documentElement.lang=LANG;document.title=tr('연결목록');
+  const am=document.querySelector('meta[name="apple-mobile-web-app-title"]');if(am)am.content=tr('연결목록');
+  document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.lang===LANG));
+  try{window.Android&&Android.setLang&&Android.setLang(LANG)}catch{}}
+function initLang(){let l=null;try{l=localStorage.getItem('connect-list-lang')}catch{}
+  if(l!=='ko'&&l!=='ja')l=/^ja/i.test(navigator.language||'')?'ja':'ko';LANG=l;captureStatic();applyLang()}
+function setLang(l){LANG=l;try{localStorage.setItem('connect-list-lang',l)}catch{}applyLang();
+  if(S.mode){render();if($('conf').classList.contains('on'))showConf();if($('sqSet').classList.contains('on')){$('setH').textContent=tr('{0} 설정',sqLabel(S.sq));setInfo()}
+    $('src').textContent=S.mode==='local'?tr('이 기기에만 저장됨'):tr('자동 저장 · 모든 기기 동기화')}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(!b)return;setLang(b.dataset.lang);paintHello()},true);
 
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200)}
 const names=t=>String(t||'').split(',').map(x=>x.trim()).filter(Boolean);
 const teamKey=t=>names(t).map(x=>x.replace(/\s+/g,'').toLowerCase()).sort().join(',');
 const nkey=n=>String(n||'').replace(/\s+/g,'').toLowerCase();
-const sqName=t=>String(t||'').trim().replace(/\s*팀$/,'');
+const sqName=t=>String(t||'').trim().replace(/\s*(팀|チーム)$/,'');
 const sqMatch=t=>{const n=sqName(t);return n&&(S.squads.find(x=>nkey(x)===nkey(n))||n)};
-const sqLabel=t=>t+'팀';
+const sqLabel=x=>x+(LANG==='ja'?'チーム':'팀');
 const sqOf=p=>p.squad||S.squads[0];
 const mine=()=>S.people.filter(p=>sqOf(p)===S.sq);
 function nDays(){return Math.max(+S.dayMap[S.sq]||1,...mine().map(p=>+p.day||1),1)}
@@ -286,38 +322,38 @@ function groups(list){const m=new Map();for(const p of list){const k=teamKey(p.t
   const g=[...m.values()];g.sort((a,b)=>(!a.label)-(!b.label));return g}
 function count(list){const c={all:list.length};for(const k in ST)c[k]=list.filter(p=>p.status===k).length;for(const k in FL)c[k]=list.filter(p=>p[k]).length;return c}
 
-function stTag(p){const s=ST[p.status];return s?`<span class="st" style="--c:${s[1]}">${s[0]}</span>`:''}
-function tags(p){let h='';for(const k in FL)if(p[k])h+=`<span class="t" style="background:${FL[k][1]}">${FL[k][0]}</span>`;return h}
+function stTag(p){const s=ST[p.status];return s?`<span class="st" style="--c:${s[1]}">${tr(s[0])}</span>`:''}
+function tags(p){let h='';for(const k in FL)if(p[k])h+=`<span class="t" style="background:${FL[k][1]}">${tr(FL[k][0])}</span>`;return h}
 
 function summary(){
   const c=count(mine()),D=nDays();
   const big=[['ok','🔗 연락중','var(--ok)'],['wait','⏳ 연락안됨','var(--wait)'],['lost','✂️ 연결끊김','var(--lost)'],['visit','🏠 방문','var(--visit)'],['attend','✅ 출석','var(--att)'],['fruit','🍎 열매','var(--fruit)']];
   let rows='';
   for(let d=1;d<=D;d++){const k=count(byDay(d)),t=k.all||1;
-    rows+=`<div class="row"><div class="h"><span>${d}일차</span><span>🏠 ${k.visit} · ✅ ${k.attend} · 🍎 ${k.fruit}</span></div><div class="bar">${['ok','wait','lost'].map(s=>`<i style="width:${k[s]/t*100}%;background:${ST[s][1]}"></i>`).join('')}</div></div>`}
-  return `<section class="slide"><div class="top"><div class="k">${esc(sqLabel(S.sq))} 요약</div><h2>전체 <span>${c.all}</span>명</h2></div><div class="body">
-  <div class="big">${big.map(([k,l,col])=>`<div style="--c:${col}"><strong>${c[k]}</strong><span>${l}</span></div>`).join('')}</div>
-  ${rows}<div class="legend">${Object.values(ST).map(([l,col])=>`<span><i style="background:${col}"></i>${l}</span>`).join('')}</div></div></section>`}
+    rows+=`<div class="row"><div class="h"><span>${dayL(d)}</span><span>🏠 ${k.visit} · ✅ ${k.attend} · 🍎 ${k.fruit}</span></div><div class="bar">${['ok','wait','lost'].map(s=>`<i style="width:${k[s]/t*100}%;background:${ST[s][1]}"></i>`).join('')}</div></div>`}
+  return `<section class="slide"><div class="top"><div class="k">${esc(tr('{0} 요약',sqLabel(S.sq)))}</div><h2>${tr('전체')} <span>${c.all}</span>${tr('명')}</h2></div><div class="body">
+  <div class="big">${big.map(([k,l,col])=>`<div style="--c:${col}"><strong>${c[k]}</strong><span>${tr(l)}</span></div>`).join('')}</div>
+  ${rows}<div class="legend">${Object.values(ST).map(([l,col])=>`<span><i style="background:${col}"></i>${tr(l)}</span>`).join('')}</div></div></section>`}
 
 function daySlide(d){
   const list=byDay(d);
-  const body=list.length?groups(list).map(g=>`<div class="team">– ${g.label?esc(g.label):'연결자 없음'} –</div>${g.ps.map(p=>`<button class="p" data-id="${esc(p.id)}"><span><b>${esc(p.name)} ${stTag(p)}</b>${p.note?`<span class="n">${esc(p.note)}</span>`:''}</span><span class="tags">${tags(p)}</span></button>`).join('')}`).join(''):'<p class="empty">아직 연결된 사람이 없어요</p>';
-  return `<section class="slide"><div class="top"><div class="k">${esc(sqLabel(S.sq))}</div><h2><span>${d}일차</span> 연결목록</h2></div><div class="body">${body}<button class="add" data-day="${d}">+ 사람 추가</button></div></section>`}
+  const body=list.length?groups(list).map(g=>`<div class="team">– ${g.label?esc(g.label):tr('연결자 없음')} –</div>${g.ps.map(p=>`<button class="p" data-id="${esc(p.id)}"><span><b>${esc(p.name)} ${stTag(p)}</b>${p.note?`<span class="n">${esc(p.note)}</span>`:''}</span><span class="tags">${tags(p)}</span></button>`).join('')}`).join(''):'<p class="empty">'+tr('아직 연결된 사람이 없어요')+'</p>';
+  return `<section class="slide"><div class="top"><div class="k">${esc(sqLabel(S.sq))}</div><h2><span>${dayL(d)}</span> ${tr('연결목록')}</h2></div><div class="body">${body}<button class="add" data-day="${d}">${tr('+ 사람 추가')}</button></div></section>`}
 
 let obs=null;
 function render(){
   const D=nDays();
   deck.innerHTML=summary()+Array.from({length:D},(_,k)=>daySlide(k+1)).join('');
   [...deck.children].forEach((el,i)=>el.id='d'+i);
-  S.cur=Math.min(S.cur||0,D);$('chips').innerHTML=['요약',...Array.from({length:D},(_,k)=>(k+1)+'일차')].map((l,i)=>`<button data-i="${i}">${l}</button>`).join('');
-  $('squads').innerHTML='<b>팀</b>'+S.squads.map(t=>`<button data-t="${esc(t)}" class="${t===S.sq?'on':''}">${esc(sqLabel(t))}${t===S.sq?'<span class="g">⚙ 설정</span>':''}</button>`).join('')+'<button class="plus" data-t="">+ 새 팀</button>';
+  S.cur=Math.min(S.cur||0,D);$('chips').innerHTML=[tr('요약'),...Array.from({length:D},(_,k)=>dayL(k+1))].map((l,i)=>`<button data-i="${i}">${l}</button>`).join('');
+  $('squads').innerHTML='<b>'+tr('팀')+'</b>'+S.squads.map(t=>`<button data-t="${esc(t)}" class="${t===S.sq?'on':''}">${esc(sqLabel(t))}${t===S.sq?'<span class="g">'+tr('⚙ 설정')+'</span>':''}</button>`).join('')+'<button class="plus" data-t="">'+tr('+ 새 팀')+'</button>';
   if(obs)obs.disconnect();
   obs=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)mark(+e.target.id.slice(1))},{rootMargin:'-130px 0px -60% 0px'});
   [...deck.children].forEach(el=>obs.observe(el));mark(S.cur||0);paintRoster()}
 function mark(i){if(i===S.cur&&$('chips').querySelector('.on'))return;S.cur=i;for(const b of $('chips').children){const on=+b.dataset.i===i;b.classList.toggle('on',on);if(on){const c=$('chips');c.scrollTo({left:b.offsetLeft-c.clientWidth/2+b.offsetWidth/2})}}}
 function go(i){const el=$('d'+i);el&&el.scrollIntoView({block:'start'})}
 $('squads').onclick=e=>{const b=e.target.closest('button');if(!b)return;
-  if(!S.mode)return toast('아직 불러오는 중이에요');
+  if(!S.mode)return toast(tr('아직 불러오는 중이에요'));
   if(!b.dataset.t){$('nsName').value='';$('nsRoster').value='';$('newSq').classList.add('on');setTimeout(()=>$('nsName').focus(),80);return}
   if(b.dataset.t===S.sq)return openSet();
   S.sq=b.dataset.t;S.cur=0;render();scrollTo(0,0);saveMeta()};
@@ -327,61 +363,61 @@ document.querySelectorAll('.sheet').forEach(sh=>sh.addEventListener('click',e=>{
 
 /* editor */
 let F={};
-function seg(el,opts,isOn,onTap){el.innerHTML=Object.entries(opts).map(([k,[l,c]])=>`<button type="button" data-k="${k}" style="--c:${c}" class="${isOn(k)?'on':''}">${l}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(b){onTap(b.dataset.k);paint()}}}
+function seg(el,opts,isOn,onTap){el.innerHTML=Object.entries(opts).map(([k,[l,c]])=>`<button type="button" data-k="${k}" style="--c:${c}" class="${isOn(k)?'on':''}">${tr(l)}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(b){onTap(b.dataset.k);paint()}}}
 function paint(){
   seg($('fStatus'),ST,k=>F.status===k,k=>F.status=F.status===k?'':k);
   seg($('fFlags'),FL,k=>!!F[k],k=>F[k]=!F[k]);
   const all=[...F.team,...S.roster.filter(n=>!F.team.includes(n))];
-  $('fTeam').innerHTML=all.length?all.map(n=>`<button type="button" data-n="${esc(n)}" class="${F.team.includes(n)?'on':''}">${F.team.includes(n)?(F.team.indexOf(n)+1)+'. ':''}${esc(n)}</button>`).join(''):'<p class="hint">위의 팀 이름(⚙ 설정)을 눌러 연결자 명단을 적어두면 여기서 고를 수 있어요</p>';
+  $('fTeam').innerHTML=all.length?all.map(n=>`<button type="button" data-n="${esc(n)}" class="${F.team.includes(n)?'on':''}">${F.team.includes(n)?(F.team.indexOf(n)+1)+'. ':''}${esc(n)}</button>`).join(''):'<p class="hint">'+tr('위의 팀 이름(⚙ 설정)을 눌러 연결자 명단을 적어두면 여기서 고를 수 있어요')+'</p>';
   $('fTeamN').textContent=F.team.length?`(${F.team.length}/3)`:''}
 $('fTeam').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=b.dataset.n,i=F.team.indexOf(n);
-  if(i>=0)F.team.splice(i,1);else if(F.team.length>=3)return toast('연결자는 최대 3명까지예요');else F.team.push(n);paint()};
+  if(i>=0)F.team.splice(i,1);else if(F.team.length>=3)return toast(tr('연결자는 최대 3명까지예요'));else F.team.push(n);paint()};
 $('fTeamAdd').onclick=()=>{const add=names($('fTeamNew').value);if(!add.length)return;
-  for(const n of add){if(!S.roster.includes(n))S.roster.push(n);if(!F.team.includes(n)){if(F.team.length>=3){toast('연결자는 최대 3명까지예요');break}F.team.push(n)}}
+  for(const n of add){if(!S.roster.includes(n))S.roster.push(n);if(!F.team.includes(n)){if(F.team.length>=3){toast(tr('연결자는 최대 3명까지예요'));break}F.team.push(n)}}
   $('fTeamNew').value='';saveRoster();paint()};
 function open(p,day){
-  if(!S.mode)return toast('아직 불러오는 중이에요');
+  if(!S.mode)return toast(tr('아직 불러오는 중이에요'));
   S.edit=p;S.del=false;const last=byDay(day||1).slice(-1)[0];
   F=p?{...p}:{status:'',fruit:false,attend:false,visit:false,day,team:last?last.team:''};
   F.team=names(F.team).slice(0,3);
-  $('fh').textContent=p?'수정':'사람 추가';$('fName').value=F.name||'';$('fTeamNew').value='';$('fDay').value=F.day||1;$('fNote').value=F.note||'';
-  $('fDel').style.display=p?'':'none';$('fDel').textContent='삭제';paint();$('sheet').classList.add('on');if(!p)setTimeout(()=>$('fName').focus(),50)}
+  $('fh').textContent=p?tr('수정'):tr('사람 추가');$('fName').value=F.name||'';$('fTeamNew').value='';$('fDay').value=F.day||1;$('fNote').value=F.note||'';
+  $('fDel').style.display=p?'':'none';$('fDel').textContent=tr('삭제');paint();$('sheet').classList.add('on');if(!p)setTimeout(()=>$('fName').focus(),50)}
 function close(){$('sheet').classList.remove('on')}
 $('f').onsubmit=e=>{e.preventDefault();
   const d=Math.max(1,+$('fDay').value||1);
   const rec={name:$('fName').value.trim(),team:F.team.join(', '),day:d,note:$('fNote').value.trim(),status:F.status||'',fruit:!!F.fruit,attend:!!F.attend,visit:!!F.visit,squad:S.edit?sqOf(S.edit):S.sq,order:S.edit&&+S.edit.day===d?S.edit.order||0:Date.now()};
   if(!rec.name)return;const id=S.edit?S.edit.id:'p'+Date.now().toString(36);
-  save(id,rec);close();toast('저장했어요')};
-$('fDel').onclick=()=>{if(!S.del){S.del=true;$('fDel').textContent='정말 삭제?';return}remove(S.edit.id);close();toast('삭제했어요')};
+  save(id,rec);close();toast(tr('저장했어요'))};
+$('fDel').onclick=()=>{if(!S.del){S.del=true;$('fDel').textContent=tr('정말 삭제?');return}remove(S.edit.id);close();toast(tr('삭제했어요'))};
 
 /* roster */
-function paintRoster(){$('roster').innerHTML=S.roster.length?S.roster.map(n=>`<button type="button" data-n="${esc(n)}">${esc(n)}<span class="x">✕</span></button>`).join(''):'<p class="hint">아직 비어 있어요</p>'}
-$('rAdd').onclick=()=>{const add=names($('rNew').value).filter(n=>!S.roster.includes(n));if(!add.length)return;S.roster.push(...add);$('rNew').value='';saveRoster();paintRoster();toast(add.length+'명 추가했어요')};
+function paintRoster(){$('roster').innerHTML=S.roster.length?S.roster.map(n=>`<button type="button" data-n="${esc(n)}">${esc(n)}<span class="x">✕</span></button>`).join(''):'<p class="hint">'+tr('아직 비어 있어요')+'</p>'}
+$('rAdd').onclick=()=>{const add=names($('rNew').value).filter(n=>!S.roster.includes(n));if(!add.length)return;S.roster.push(...add);$('rNew').value='';saveRoster();paintRoster();toast(tr('{0}명 추가했어요',add.length))};
 $('rNew').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('rAdd').click()}};
-$('roster').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.sure!=='1'){[...$('roster').children].forEach(x=>{x.dataset.sure='';x.style.background=''});b.dataset.sure='1';b.style.background='var(--lost)';b.style.color='#fff';return toast('한 번 더 누르면 삭제돼요')}
+$('roster').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.sure!=='1'){[...$('roster').children].forEach(x=>{x.dataset.sure='';x.style.background=''});b.dataset.sure='1';b.style.background='var(--lost)';b.style.color='#fff';return toast(tr('한 번 더 누르면 삭제돼요'))}
   S.roster=S.roster.filter(n=>n!==b.dataset.n);saveRoster();paintRoster()};
 function openMgr(){$('imText').value='';$('mgr').classList.add('on')}
-$('menu').onclick=()=>{if(!S.mode)return toast('아직 불러오는 중이에요');openMgr()};
-function addSquad(t){t=sqName(t);if(!t)return false;if(S.squads.some(x=>nkey(x)===nkey(t))){toast('이미 있는 팀이에요');return false}S.squads.push(t);return true}
-$('nsGo').onclick=()=>{const t=sqName($('nsName').value);if(!t)return toast('팀 이름을 적어주세요');if(!addSquad(t))return;
+$('menu').onclick=()=>{if(!S.mode)return toast(tr('아직 불러오는 중이에요'));openMgr()};
+function addSquad(t){t=sqName(t);if(!t)return false;if(S.squads.some(x=>nkey(x)===nkey(t))){toast(tr('이미 있는 팀이에요'));return false}S.squads.push(t);return true}
+$('nsGo').onclick=()=>{const t=sqName($('nsName').value);if(!t)return toast(tr('팀 이름을 적어주세요'));if(!addSquad(t))return;
   S.rosters[t]=[...new Set(names($('nsRoster').value))];S.sq=t;S.cur=0;saveMeta();render();scrollTo(0,0);$('newSq').classList.remove('on');
-  toast(sqLabel(t)+'을 만들었어요 · 1일차부터 시작')};
+  toast(tr('{0}을 만들었어요 · 1일차부터 시작',sqLabel(t)))};
 $('nsName').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('nsRoster').focus()}};
 function setInfo(){const n=S.people.filter(p=>sqOf(p)===S.sq).length,b=$('setDel');b.classList.remove('sure');
-  if(S.squads.length<2){$('setDelInfo').textContent='팀이 하나뿐이라 지울 수 없어요. 새 팀을 먼저 만들어 주세요.';b.disabled=true;b.style.opacity=.5;b.textContent=sqLabel(S.sq)+' 지우기'}
-  else{$('setDelInfo').textContent=n?`${sqLabel(S.sq)}에 있는 ${n}명과 연결자 명단이 함께 지워져요. 되돌릴 수 없으니 필요하면 먼저 세이브로 백업하세요.`:'이 팀에는 아직 사람이 없어요.';b.disabled=false;b.style.opacity='';b.textContent=sqLabel(S.sq)+' 지우기'}}
-function openSet(){$('setH').textContent=sqLabel(S.sq)+' 설정';$('setName').value=S.sq;$('rNew').value='';paintRoster();setInfo();$('sqSet').classList.add('on')}
+  if(S.squads.length<2){$('setDelInfo').textContent=tr('팀이 하나뿐이라 지울 수 없어요. 새 팀을 먼저 만들어 주세요.');b.disabled=true;b.style.opacity=.5;b.textContent=tr('{0} 지우기',sqLabel(S.sq))}
+  else{$('setDelInfo').textContent=n?tr('{0}에 있는 {1}명과 연결자 명단이 함께 지워져요. 되돌릴 수 없으니 필요하면 먼저 세이브로 백업하세요.',sqLabel(S.sq),n):tr('이 팀에는 아직 사람이 없어요.');b.disabled=false;b.style.opacity='';b.textContent=tr('{0} 지우기',sqLabel(S.sq))}}
+function openSet(){$('setH').textContent=tr('{0} 설정',sqLabel(S.sq));$('setName').value=S.sq;$('rNew').value='';paintRoster();setInfo();$('sqSet').classList.add('on')}
 $('setRen').onclick=()=>{const old=S.sq,t=sqName($('setName').value);
-  if(!t)return toast('이름을 적어주세요');if(t===old)return;if(S.squads.includes(t))return toast('이미 있는 팀이에요');
+  if(!t)return toast(tr('이름을 적어주세요'));if(t===old)return;if(S.squads.includes(t))return toast(tr('이미 있는 팀이에요'));
   for(const p of S.people)if(sqOf(p)===old){p.squad=t;save(p.id,(({id,...x})=>x)(p),true)}
   S.squads[S.squads.indexOf(old)]=t;if(S.dayMap[old]){S.dayMap[t]=S.dayMap[old];delete S.dayMap[old]}if(S.rosters[old]){S.rosters[t]=S.rosters[old];delete S.rosters[old]}
-  S.sq=t;saveMeta();render();$('setH').textContent=sqLabel(t)+' 설정';setInfo();toast('팀 이름을 바꿨어요')};
+  S.sq=t;saveMeta();render();$('setH').textContent=tr('{0} 설정',sqLabel(t));setInfo();toast(tr('팀 이름을 바꿨어요'))};
 $('setDel').onclick=()=>{const b=$('setDel'),t=S.sq;if(S.squads.length<2)return;
-  if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='정말 지울까요? 한 번 더 누르세요';return}
+  if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent=tr('정말 지울까요? 한 번 더 누르세요');return}
   const gone=S.people.filter(p=>sqOf(p)===t).map(p=>p.id);
   S.people=S.people.filter(p=>sqOf(p)!==t);if(db)gone.forEach(id=>db.doc('people/'+id).delete().catch(()=>{}));
   S.squads=S.squads.filter(x=>x!==t);
-  delete S.dayMap[t];delete S.rosters[t];S.sq=S.squads[0];S.cur=0;saveMeta();render();scrollTo(0,0);$('sqSet').classList.remove('on');toast(sqLabel(t)+'을 지웠어요')};
+  delete S.dayMap[t];delete S.rosters[t];S.sq=S.squads[0];S.cur=0;saveMeta();render();scrollTo(0,0);$('sqSet').classList.remove('on');toast(tr('{0}을 지웠어요',sqLabel(t)))};
 
 /* storage */
 const LK='connect-list-v1';
@@ -391,11 +427,11 @@ function local(){let L;try{L=JSON.parse(localStorage.getItem(LK))}catch{}L=L||{p
 function persistLocal(){try{localStorage.setItem(LK,JSON.stringify({people:S.people,squads:S.squads,sq:S.sq,dayMap:S.dayMap,rosters:S.rosters,clean:1}))}catch{}}
 function save(id,rec,quiet){
   const i=S.people.findIndex(p=>p.id===id),n={id,...rec};i<0?S.people.push(n):S.people[i]=n;if(!quiet)render();
-  if(db)db.doc('people/'+id).set(rec).catch(()=>toast('저장 실패 — 권한을 확인해 주세요'));else persistLocal()}
-function remove(id){S.people=S.people.filter(p=>p.id!==id);render();if(db)db.doc('people/'+id).delete().catch(()=>toast('삭제 실패'));else persistLocal()}
+  if(db)db.doc('people/'+id).set(rec).catch(()=>toast(tr('저장 실패 — 권한을 확인해 주세요')));else persistLocal()}
+function remove(id){S.people=S.people.filter(p=>p.id!==id);render();if(db)db.doc('people/'+id).delete().catch(()=>toast(tr('삭제 실패')));else persistLocal()}
 function saveMeta(){if(db)db.doc('meta/deck').set({squads:S.squads,sq:S.sq,dayMap:S.dayMap,rosters:S.rosters}).catch(()=>{});else persistLocal()}
 function saveRoster(){saveMeta()}
-$('addDay').onclick=()=>{if(!S.mode)return toast('아직 불러오는 중이에요');const n=nDays()+1;S.dayMap[S.sq]=n;render();setTimeout(()=>go(n),50);saveMeta()};
+$('addDay').onclick=()=>{if(!S.mode)return toast(tr('아직 불러오는 중이에요'));const n=nDays()+1;S.dayMap[S.sq]=n;render();setTimeout(()=>go(n),50);saveMeta()};
 
 /* clipboard helpers */
 async function copyText(t){if(window.Android){Android.copy(t)}else{await navigator.clipboard.writeText(t)}}
@@ -408,28 +444,28 @@ $('copy').onclick=async()=>{
   for(const t of S.squads){S.sq=t;
   for(let d=1;d<=nDays();d++){const l=byDay(d);if(!l.length)continue;
     if(out.length)out.push('','━━━━━━━━━━','');
-    out.push(`◇ ${sqLabel(t)} ${d}일차 연결목록 ◇`);
-    for(const g of groups(l)){out.push('');out.push(g.label?`[ ${g.label} ]`:'[ 연결자 없음 ]');
-      for(const p of g.ps){const m=[ST[p.status]?.[0],...Object.keys(FL).filter(k=>p[k]).map(k=>FL[k][0])].filter(Boolean);
+    out.push(tr('◇ {0} {1} 연결목록 ◇',sqLabel(t),dayL(d)));
+    for(const g of groups(l)){out.push('');out.push(g.label?`[ ${g.label} ]`:'[ '+tr('연결자 없음')+' ]');
+      for(const p of g.ps){const m=[tr(ST[p.status]?.[0]),...Object.keys(FL).filter(k=>p[k]).map(k=>tr(FL[k][0]))].filter(Boolean);
         out.push(`• ${p.name}${m.length?'  '+m.join(' '):''}`);if(p.note)out.push(`   └ ${p.note}`)}}}}
   S.sq=keep;
-  const txt=out.join('\n').trim();if(!txt)return toast('복사할 내용이 없어요');
-  try{await copyText(txt);toast('복사했어요 — 시그널에 붙여넣기')}catch{toast('복사가 막혔어요')}};
+  const txt=out.join('\n').trim();if(!txt)return toast(tr('복사할 내용이 없어요'));
+  try{await copyText(txt);toast(tr('복사했어요 — 시그널에 붙여넣기'))}catch{toast(tr('복사가 막혔어요'))}};
 
 /* save code export / import */
 const PFX='연결목록세이브:';
 const enc=o=>PFX+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
 function dec(t){const i=t.indexOf(PFX);if(i<0)throw 0;const b=t.slice(i+PFX.length).replace(/[^A-Za-z0-9+/=]/g,'');return JSON.parse(decodeURIComponent(escape(atob(b))))}
 function makeCode(){return enc({v:3,squads:S.squads,dayMap:S.dayMap,rosters:S.rosters,people:S.people.map(({id,...r})=>({...r,squad:sqOf({squad:r.squad})}))})}
-$('exShare').onclick=async()=>{const c=makeCode();if(window.Android&&Android.share)Android.share(c);else if(navigator.share)navigator.share({text:c}).catch(()=>{});else{await copyText(c);toast('세이브 코드를 복사했어요')}};
-$('exCopy').onclick=async()=>{try{await copyText(makeCode());toast('세이브 코드를 복사했어요')}catch{toast('복사가 막혔어요')}};
-$('imPaste').onclick=async()=>{try{$('imText').value=await pasteText()||'';if(!$('imText').value)toast('클립보드가 비어 있어요')}catch{toast('직접 붙여넣어 주세요')}};
-const fname=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return `연결목록세이브_${z(d.getMonth()+1)}${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}.txt`};
+$('exShare').onclick=async()=>{const c=makeCode();if(window.Android&&Android.share)Android.share(c);else if(navigator.share)navigator.share({text:c}).catch(()=>{});else{await copyText(c);toast(tr('세이브 코드를 복사했어요'))}};
+$('exCopy').onclick=async()=>{try{await copyText(makeCode());toast(tr('세이브 코드를 복사했어요'))}catch{toast(tr('복사가 막혔어요'))}};
+$('imPaste').onclick=async()=>{try{$('imText').value=await pasteText()||'';if(!$('imText').value)toast(tr('클립보드가 비어 있어요'))}catch{toast(tr('직접 붙여넣어 주세요'))}};
+const fname=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return `${tr('연결목록세이브_')}${z(d.getMonth()+1)}${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}.txt`};
 $('exFile').onclick=()=>{const c=makeCode(),n=fname();
   if(window.Android&&Android.shareFile)return Android.shareFile(c,n);
   const f=new File([c],n,{type:'text/plain'});
   if(navigator.canShare&&navigator.canShare({files:[f]}))return navigator.share({files:[f]}).catch(()=>{});
-  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('세이브 파일을 저장했어요')};
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast(tr('세이브 파일을 저장했어요'))};
 $('imFile').onclick=()=>{if(window.Android&&Android.pickFile)Android.pickFile();else $('imPick').click()};
 $('imPick').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)importAll(await Promise.all(fs.map(async f=>({text:await f.text(),name:f.name}))))};
 window.toast=toast;
@@ -445,18 +481,19 @@ document.addEventListener('click',e=>{const q=e.target.closest('.qa');if(!q)retu
   $('tip').classList.add('on')},true);
 $('tipMore').onclick=()=>{$('tip').classList.remove('on');openHelp(tipKey)};
 const HK='connect-list-help-seen';
+function paintHello(){const b=$('hello');if(!b)return;b.innerHTML='<div class="ht">'+esc(tr('❓ 를 누르면 사용법을 볼 수 있어요'))+'</div><div class="lang"><button type="button" data-lang="ko" class="'+(LANG==='ko'?'on':'')+'">한국어</button><button type="button" data-lang="ja" class="'+(LANG==='ja'?'on':'')+'">日本語</button></div><small>'+esc(tr('눌러서 닫기'))+'</small>'}
 function hideHello(){const b=$('hello');if(b)b.remove();try{localStorage.setItem(HK,'1')}catch{}}
-try{if(!localStorage.getItem(HK)){const b=document.createElement('button');b.id='hello';b.type='button';
-  b.innerHTML='❓ 를 누르면 사용법을 볼 수 있어요<small>눌러서 닫기</small>';b.onclick=hideHello;document.body.appendChild(b)}}catch{}
 if(!window.Android)$('imHint').textContent="시그널에서 받은 세이브 파일을 길게 눌러 '파일에 저장'한 뒤, 아래 버튼으로 골라주세요. 여러 파일을 한 번에 골라도 돼요.";
 window.receiveSave=t=>window.receiveSaves([{text:t,name:''}]);
+initLang();
+try{if(!localStorage.getItem(HK)){const b=document.createElement('div');b.id='hello';b.onclick=e=>{if(!e.target.closest('.lang'))hideHello()};document.body.appendChild(b);paintHello()}}catch{}
 window.receiveSaves=list=>{const go=()=>S.mode?importAll(list):setTimeout(go,200);go()};
 $('imGo').onclick=()=>importAll([{text:$('imText').value,name:''}]);
 function importAll(list){CF=[];SP=[];let add=0,skip=0,ok=0,bad=0;
   for(const it of list){const r=importCode(it.text,(it.name||'').replace(/\.txt$/i,''));if(!r){bad++;continue}ok++;add+=r.add;skip+=r.skip}
-  if(!ok)return toast(list.length>1?'연결목록 세이브 파일이 없어요':'연결목록 세이브가 아니에요');
+  if(!ok)return toast(tr(list.length>1?'연결목록 세이브 파일이 없어요':'연결목록 세이브가 아니에요'));
   saveMeta();render();$('mgr').classList.remove('on');const same=skip-CF.length;
-  toast(`${list.length>1?`파일 ${ok}개 · `:''}${add}명 추가${same?` · 같은 ${same}명 합침`:''}${CF.length+SP.length?` · 확인 ${CF.length+SP.length}명`:''}${bad?` · 세이브 아닌 파일 ${bad}개`:''}`);
+  toast((list.length>1?tr('파일 {0}개 · ',ok):'')+tr('{0}명 추가',add)+(same?tr(' · 같은 {0}명 합침',same):'')+(CF.length+SP.length?tr(' · 확인 {0}명',CF.length+SP.length):'')+(bad?tr(' · 세이브 아닌 파일 {0}개',bad):''));
   if(CF.length||SP.length)showConf()}
 function importCode(txt,src){
   let o;try{o=dec(String(txt||''))}catch{return null}
@@ -465,7 +502,7 @@ function importCode(txt,src){
     const rec={name:String(r.name).trim(),team:names(r.team).slice(0,3).join(', '),day,note:String(r.note||'').trim(),status:ST[r.status]?r.status:'',fruit:!!r.fruit,attend:!!r.attend,visit:!!r.visit,squad:sq,order:base+add};
     if(seen.has(k))continue;seen.add(k);
     if(have.has(k)){skip++;const m=have.get(k),df=diffs(m,rec);if(df.length)CF.push({id:m.id,sq,day,name:m.name,inc:rec,df,src});continue}
-    const twin=(byName.get(sq+'|'+nkey(rec.name)+'|'+day)||[])[0];const nid='p'+(base+add).toString(36)+Math.random().toString(36).slice(2,5);if(twin)SP.push({sq,day,name:rec.name,id:twin.id,nid,inc:rec,src,a:names(twin.team).join(', ')||'없음',b:names(rec.team).join(', ')||'없음'});
+    const twin=(byName.get(sq+'|'+nkey(rec.name)+'|'+day)||[])[0];const nid='p'+(base+add).toString(36)+Math.random().toString(36).slice(2,5);if(twin)SP.push({sq,day,name:rec.name,id:twin.id,nid,inc:rec,src,a:names(twin.team).join(', '),b:names(rec.team).join(', ')});
     have.set(k,rec);
     save(nid,rec,true);add++}
   const addR=(sq,list)=>{const R=S.rosters[sq]||(S.rosters[sq]=[]);for(let n of list){n=String(n||'').trim();if(n&&!R.some(x=>nkey(x)===nkey(n)))R.push(n)}};
@@ -483,30 +520,30 @@ function diffs(a,b){const d=[];
   return d}
 function showConf(){
   for(const c of SP)if(!c.df){const m=S.people.find(p=>p.id===c.id);c.df=m?diffs(m,c.inc):[]}
-  const info=[];if(CF.length)info.push(`이름·연결자가 같은데 진행 내용이 다른 사람이 ${CF.length}명 있어요. 일단 지금 것을 그대로 뒀어요. 어디가 다른지 보고, 받은 걸로 바꿀지 사람마다 골라주세요.`);
-  if(SP.length)info.push(`이름은 같은데 연결자가 다른 사람이 ${SP.length}명 있어요. 일단 각자 연결자 묶음에 따로 넣었어요. 같은 사람이면 받은 걸로 바꿀지 골라주세요.`);
+  const info=[];if(CF.length)info.push(tr('이름·연결자가 같은데 진행 내용이 다른 사람이 {0}명 있어요. 일단 지금 것을 그대로 뒀어요. 어디가 다른지 보고, 받은 걸로 바꿀지 사람마다 골라주세요.',CF.length));
+  if(SP.length)info.push(tr('이름은 같은데 연결자가 다른 사람이 {0}명 있어요. 일단 각자 연결자 묶음에 따로 넣었어요. 같은 사람이면 받은 걸로 바꿀지 골라주세요.',SP.length));
   $('confInfo').innerHTML=info.map(esc).join('<br><br>');
-  $('confList').innerHTML=CF.map((c,i)=>`<div class="cf${c.done?' gone':''}"><b>${esc(c.name)}</b> <small>${esc(sqLabel(c.sq))} · ${c.day}일차 · 연결자 ${esc(names(c.inc.team).join(', ')||'없음')}</small>
-    <table><tr><th></th><th>지금 목록</th><th>받은 것${c.src?`<br><small>${esc(c.src)}</small>`:''}</th></tr>${c.df.map(([l,a,b])=>`<tr><th>${esc(l)}</th><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</table>
-    ${c.done?`<p class="hint">✔ ${c.done}</p>`:`<p class="hint">받은 걸로 바꾸시겠습니까?</p><div class="act"><button type="button" class="cancel" data-k="cf" data-i="${i}" data-a="keep">아니요, 지금 것 유지</button><button type="button" class="save" data-k="cf" data-i="${i}" data-a="take">네, 바꿀게요</button></div>`}</div>`).join('')
-   +SP.map((c,i)=>`<div class="cf${c.done?' gone':''}"><b>${esc(c.name)}</b> <small>${esc(sqLabel(c.sq))} · ${c.day}일차 · 연결자가 달라요</small>
-    <table><tr><th></th><th>지금 목록</th><th>받은 것${c.src?`<br><small>${esc(c.src)}</small>`:''}</th></tr><tr><th>연결자</th><td>${esc(c.a)}</td><td>${esc(c.b)}</td></tr>${c.df.map(([l,a,b])=>`<tr><th>${esc(l)}</th><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</table>
-    ${c.done?`<p class="hint">✔ ${c.done}</p>`:`<p class="hint">같은 사람이면 받은 걸로 바꾸시겠습니까?</p><div class="act"><button type="button" class="cancel" data-k="sp" data-i="${i}" data-a="keep">아니요, 다른 사람이에요</button><button type="button" class="save" data-k="sp" data-i="${i}" data-a="take">네, 바꿀게요</button></div>`}</div>`).join('');
+  $('confList').innerHTML=CF.map((c,i)=>`<div class="cf${c.done?' gone':''}"><b>${esc(c.name)}</b> <small>${esc(tr('{0} · {1} · 연결자 {2}',sqLabel(c.sq),dayL(c.day),names(c.inc.team).join(', ')||tr('없음')))}</small>
+    <table><tr><th></th><th>${tr('지금 목록')}</th><th>${tr('받은 것')}${c.src?`<br><small>${esc(c.src)}</small>`:''}</th></tr>${c.df.map(([l,a,b])=>`<tr><th>${esc(tr(l))}</th><td>${esc(tr(a))}</td><td>${esc(tr(b))}</td></tr>`).join('')}</table>
+    ${c.done?`<p class="hint">✔ ${tr(c.done)}</p>`:`<p class="hint">${tr('받은 걸로 바꾸시겠습니까?')}</p><div class="act"><button type="button" class="cancel" data-k="cf" data-i="${i}" data-a="keep">${tr('아니요, 지금 것 유지')}</button><button type="button" class="save" data-k="cf" data-i="${i}" data-a="take">${tr('네, 바꿀게요')}</button></div>`}</div>`).join('')
+   +SP.map((c,i)=>`<div class="cf${c.done?' gone':''}"><b>${esc(c.name)}</b> <small>${esc(tr('{0} · {1} · 연결자가 달라요',sqLabel(c.sq),dayL(c.day)))}</small>
+    <table><tr><th></th><th>${tr('지금 목록')}</th><th>${tr('받은 것')}${c.src?`<br><small>${esc(c.src)}</small>`:''}</th></tr><tr><th>${tr('연결자')}</th><td>${esc(c.a||tr('없음'))}</td><td>${esc(c.b||tr('없음'))}</td></tr>${c.df.map(([l,a,b])=>`<tr><th>${esc(tr(l))}</th><td>${esc(tr(a))}</td><td>${esc(tr(b))}</td></tr>`).join('')}</table>
+    ${c.done?`<p class="hint">✔ ${tr(c.done)}</p>`:`<p class="hint">${tr('같은 사람이면 받은 걸로 바꾸시겠습니까?')}</p><div class="act"><button type="button" class="cancel" data-k="sp" data-i="${i}" data-a="keep">${tr('아니요, 다른 사람이에요')}</button><button type="button" class="save" data-k="sp" data-i="${i}" data-a="take">${tr('네, 바꿀게요')}</button></div>`}</div>`).join('');
   $('conf').classList.add('on')}
 $('confList').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b)return;const L=b.dataset.k==='sp'?SP:CF,c=L[+b.dataset.i];if(!c||c.done)return;
   if(b.dataset.a==='keep'){c.done=b.dataset.k==='sp'?'따로 두었어요':'지금 것을 유지했어요';return showConf()}
-  const m=S.people.find(p=>p.id===c.id);if(!m)return toast('이미 지워진 사람이에요');
+  const m=S.people.find(p=>p.id===c.id);if(!m)return toast(tr('이미 지워진 사람이에요'));
   const {id,...old}=m;save(c.id,{...old,team:c.inc.team,note:c.inc.note,status:c.inc.status,fruit:c.inc.fruit,attend:c.inc.attend,visit:c.inc.visit});
   if(b.dataset.k==='sp'&&c.nid)remove(c.nid);
-  c.done='받은 걸로 바꿨어요';showConf();toast(c.name+' 받은 걸로 바꿨어요')};
+  c.done='받은 걸로 바꿨어요';showConf();toast(tr('{0} 받은 걸로 바꿨어요',c.name))};
 
 /* boot */
 render();
-const slow=setTimeout(()=>{$('src').textContent='연결이 느려요…'},10000);
+const slow=setTimeout(()=>{$('src').textContent=tr('연결이 느려요…')},10000);
 (async()=>{
   try{db=await window.claude?.use?.('db')}catch{db=null}
-  if(!db){clearTimeout(slow);const L=local();S.people=L.people;S.squads=L.squads&&L.squads.length?L.squads:['A'];S.sq=S.squads.includes(L.sq)?L.sq:S.squads[0];S.dayMap=L.dayMap||{[S.squads[0]]:L.days||1};S.rosters=L.rosters||Object.fromEntries(S.squads.map(t=>[t,[...(L.roster||[])]]));for(const p of S.people)if(p.squad&&!S.squads.includes(p.squad))S.squads.push(p.squad);S.mode='local';$('src').textContent='이 기기에만 저장됨';render();return}
-  db.collection('people').onSnapshot(s=>{clearTimeout(slow);S.people=s.docs.map(d=>({id:d.id,...d.data()}));S.mode='db';$('src').textContent='자동 저장 · 모든 기기 동기화';render()},()=>{clearTimeout(slow);$('src').textContent='불러오기 실패'});
+  if(!db){clearTimeout(slow);const L=local();S.people=L.people;S.squads=L.squads&&L.squads.length?L.squads:['A'];S.sq=S.squads.includes(L.sq)?L.sq:S.squads[0];S.dayMap=L.dayMap||{[S.squads[0]]:L.days||1};S.rosters=L.rosters||Object.fromEntries(S.squads.map(t=>[t,[...(L.roster||[])]]));for(const p of S.people)if(p.squad&&!S.squads.includes(p.squad))S.squads.push(p.squad);S.mode='local';$('src').textContent=tr('이 기기에만 저장됨');render();return}
+  db.collection('people').onSnapshot(s=>{clearTimeout(slow);S.people=s.docs.map(d=>({id:d.id,...d.data()}));S.mode='db';$('src').textContent=tr('자동 저장 · 모든 기기 동기화');render()},()=>{clearTimeout(slow);$('src').textContent=tr('불러오기 실패')});
   db.doc('meta/deck').onSnapshot(s=>{if(s.exists){const v=s.data();S.squads=v.squads&&v.squads.length?v.squads:['A'];S.sq=S.squads.includes(v.sq)?v.sq:S.squads[0];S.dayMap=v.dayMap||{};S.rosters=v.rosters||Object.fromEntries(S.squads.map(t=>[t,[...(v.roster||[])]]));render()}},()=>{});
 })();
 }
